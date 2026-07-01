@@ -102,15 +102,15 @@ export default function ContactUs() {
               <div className="space-y-4 text-sm text-gray-600">
                 <div className="flex items-center gap-3">
                   <MapPin className="text-[#2d5f2d]" size={18} />
-                  123 Forest Trail, Pine Valley
+                  University of Ruhuna, Matara
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="text-[#2d5f2d]" size={18} />
-                  support@campmate.com
+                  hello@campmate.com{" "}
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="text-[#2d5f2d]" size={18} />
-                  +1 (555) 123-4567
+                  +94 772 154 261
                 </div>
               </div>
             </div>

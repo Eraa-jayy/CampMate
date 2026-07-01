@@ -30,9 +30,10 @@ function Footer() {
 
       {/* CONTENT */}
       <div className="relative max-w-7xl mx-auto px-6 py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
 
-          {/* BRAND */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 items-start">
+
+          {/* BRAND (LEFT) */}
           <motion.div variants={fadeUp}>
             <Link
               to="/"
@@ -42,13 +43,15 @@ function Footer() {
             </Link>
 
             <p className="mt-3 text-sm text-green-100 leading-relaxed max-w-xs">
-              Discover hidden campsites, plan adventures, and explore nature
-              with confidence. Your journey starts here.
+              Discover campsites, plan adventures, and explore nature like never before.
             </p>
           </motion.div>
 
-          {/* LINKS */}
-          <motion.div variants={fadeUp}>
+          {/* QUICK LINKS (CENTER FIXED) */}
+          <motion.div
+            variants={fadeUp}
+            className="flex flex-col items-center text-center"
+          >
             <h4 className="text-sm font-semibold text-white mb-4">
               Quick Links
             </h4>
@@ -67,29 +70,33 @@ function Footer() {
             </ul>
           </motion.div>
 
-          {/* CONTACT */}
-          <motion.div variants={fadeUp}>
+          {/* CONTACT (RIGHT FIXED) */}
+          <motion.div
+            variants={fadeUp}
+            className="flex flex-col items-end text-right"
+          >
             <h4 className="text-sm font-semibold text-white mb-4">
               Contact Info
             </h4>
 
             <ul className="space-y-3 text-sm text-green-200">
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
+              <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <MapPin size={14} />
-                123 Forest Trail, Pine Valley
+                University of Ruhuna, Matara
               </li>
 
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
+              <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <Mail size={14} />
                 hello@campmate.com
               </li>
 
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
+              <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <Phone size={14} />
-                +1 (555) 123-4567
+                +94 772 154 261
               </li>
             </ul>
           </motion.div>
+
         </div>
 
         {/* BOTTOM LINE */}
@@ -101,6 +108,7 @@ function Footer() {
             © {new Date().getFullYear()} CampMate. All Rights Reserved.
           </p>
         </motion.div>
+
       </div>
     </motion.footer>
   );

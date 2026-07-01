@@ -3,7 +3,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Compass, LayoutGrid, BookOpen, ClipboardList, User,
-  Settings, HelpCircle, Plus, Bell, Menu, X, Home,
+  Settings, HelpCircle, Plus, Bell, Menu, X, Home, LogOut,
 } from "lucide-react";
 import { sidebarRoutes, footerRoutes } from "../../constants/navigation";
 
@@ -20,17 +20,40 @@ const navItemVariants = {
   }),
 };
 
+const glowPulse = {
+  animate: {
+    boxShadow: [
+      "0 0 0 0 rgba(22, 163, 74, 0.4)",
+      "0 0 0 8px rgba(22, 163, 74, 0)",
+      "0 0 0 0 rgba(22, 163, 74, 0)",
+    ],
+    transition: { duration: 2, repeat: Infinity, ease: "easeOut" },
+  },
+};
+
 function SidebarContent({ onNavClick }) {
-  const location = useLocation();
   return (
-    <div className="flex flex-col h-full">
-      <div className="px-6 py-5 border-b border-gray-100">
-        <h1 className="text-xl font-bold tracking-tight text-gray-900">CampMate</h1>
-        <p className="text-xs text-gray-400 mt-0.5">Trip Management System</p>
+    <div className="flex flex-col h-full bg-gradient-to-b from-emerald-950 via-emerald-900 to-green-900 text-white">
+      {/* Brand */}
+      <div className="relative px-6 py-6 overflow-hidden">
+        <div className="absolute -top-6 -right-6 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl" />
+        <div className="absolute -bottom-6 -left-6 w-16 h-16 bg-green-500/10 rounded-full blur-xl" />
+        <div className="relative">
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+              <span className="text-white font-bold text-sm">CM</span>
+            </div>
+            <div>
+              <h1 className="text-lg font-bold tracking-tight text-white">CampMate</h1>
+              <p className="text-[10px] text-emerald-300/70 font-medium">Trip Management</p>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <div className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-        <p className="px-3 text-[11px] uppercase tracking-wider text-gray-400 mb-2 font-semibold">
+      {/* Main Menu */}
+      <div className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
+        <p className="px-3 text-[10px] uppercase tracking-[0.15em] text-emerald-300/50 mb-3 font-semibold">
           Main Menu
         </p>
         {sidebarRoutes.map(({ icon: Icon, label, path }, i) => (
@@ -40,51 +63,77 @@ function SidebarContent({ onNavClick }) {
             variants={navItemVariants}
             initial="hidden"
             animate="visible"
-            whileHover={{ scale: 1.03, x: 4 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
           >
             <NavLink
               to={path}
               onClick={onNavClick}
               className={({ isActive }) =>
-                `group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative ${
+                `group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 relative ${
                   isActive
-                    ? "bg-emerald-50 text-emerald-700"
-                    : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
+                    ? "bg-white/10 text-white shadow-sm"
+                    : "text-emerald-200/70 hover:bg-white/5 hover:text-white"
                 }`
               }
             >
-              <span
-                className={`absolute left-0 top-1/2 -translate-y-1/2 h-5 w-1 rounded-full transition-all ${
-                  location.pathname === path ? "bg-emerald-600" : "bg-transparent"
-                }`}
-              />
-              <Icon size={18} className="shrink-0" />
-              <span>{label}</span>
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <motion.span
+                      layoutId="activeTab"
+                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/10 border border-white/10"
+                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                    />
+                  )}
+                  <span
+                    className={`absolute left-0 top-1/2 -translate-y-1/2 h-6 w-[3px] rounded-r-full transition-all duration-300 ${
+                      isActive ? "bg-emerald-400 shadow-sm shadow-emerald-400/50" : "bg-transparent"
+                    }`}
+                  />
+                  <span className="relative z-10 flex items-center gap-3">
+                    <span
+                      className={`shrink-0 flex items-center justify-center w-[22px] h-[22px] transition-all duration-200 ${
+                        isActive ? "text-emerald-300" : "text-emerald-300/50 group-hover:text-emerald-200"
+                      }`}
+                    >
+                      <Icon size={18} />
+                    </span>
+                    <span className="relative z-10">{label}</span>
+                  </span>
+                </>
+              )}
             </NavLink>
           </motion.div>
         ))}
       </div>
 
-      <div className="px-4 py-3">
-        <button className="w-full bg-primary hover:bg-primary-dark text-white text-sm font-semibold py-3 rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2">
-          <Plus size={16} /> Plan New Trip
-        </button>
+      {/* CTA */}
+      <div className="px-4 py-4">
+        <motion.button
+          whileHover={{ scale: 1.02 }}
+          whileTap={{ scale: 0.98 }}
+          variants={glowPulse}
+          animate="animate"
+          className="w-full bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white text-sm font-semibold py-3 rounded-xl transition-all duration-200 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
+        >
+          <Plus size={16} className="shrink-0" />
+          Plan New Trip
+        </motion.button>
       </div>
 
-      <div className="px-3 py-4 border-t border-gray-100 space-y-1">
-        <p className="px-3 text-[11px] uppercase tracking-wider text-gray-400 mb-2 font-semibold">
-          Settings
+      {/* Footer */}
+      <div className="px-3 py-4 border-t border-white/5 space-y-0.5">
+        <p className="px-3 text-[10px] uppercase tracking-[0.15em] text-emerald-300/50 mb-3 font-semibold">
+          Account
         </p>
         {footerRoutes.map(({ icon: Icon, label }) => (
           <motion.button
             key={label}
             type="button"
-            whileHover={{ scale: 1.03, x: 4 }}
+            whileHover={{ x: 4 }}
             transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-all w-full text-left"
+            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-emerald-200/50 hover:text-emerald-200 hover:bg-white/5 transition-all w-full text-left"
           >
-            <Icon size={16} />
+            <Icon size={16} className="shrink-0" />
             {label}
           </motion.button>
         ))}
@@ -99,6 +148,7 @@ export default function AppLayout({
   className = "",
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const isSignedIn = !!localStorage.getItem("campmate_token");
 
   return (
     <div className="min-h-screen bg-surface font-sans text-gray-900">
@@ -112,7 +162,7 @@ export default function AppLayout({
       </button>
 
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex fixed top-0 left-0 z-40 w-[240px] h-screen bg-white border-r border-gray-100 shadow-sm">
+      <aside className="hidden lg:flex fixed top-0 left-0 z-40 w-[240px] h-screen shadow-xl">
         <SidebarContent />
       </aside>
 
@@ -132,14 +182,14 @@ export default function AppLayout({
               initial="closed"
               animate="open"
               exit="closed"
-              className="fixed top-0 left-0 z-50 w-[280px] h-screen bg-white shadow-xl lg:hidden"
+              className="fixed top-0 left-0 z-50 w-[280px] h-screen shadow-2xl lg:hidden"
             >
               <button
                 onClick={() => setSidebarOpen(false)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center"
+                className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center backdrop-blur-sm transition-colors"
                 aria-label="Close menu"
               >
-                <X size={16} className="text-gray-600" />
+                <X size={16} className="text-white" />
               </button>
               <SidebarContent onNavClick={() => setSidebarOpen(false)} />
             </motion.aside>
@@ -147,13 +197,13 @@ export default function AppLayout({
         )}
       </AnimatePresence>
 
-      {/* Top navigation */}
-      {showTopNav && (
+      {/* Top navigation - hidden when signed in */}
+      {showTopNav && !isSignedIn && (
         <TopNavBar />
       )}
 
       {/* Main content */}
-      <main className={`lg:ml-[240px] min-h-screen ${showTopNav ? "pt-[60px]" : ""} ${className}`}>
+      <main className={`lg:ml-[240px] min-h-screen ${showTopNav && !isSignedIn ? "pt-[60px]" : ""} ${className}`}>
         {children}
       </main>
     </div>
