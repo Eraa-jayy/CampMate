@@ -1,15 +1,11 @@
 import {
-  Compass,
-  LayoutGrid,
-  BookOpen,
-  ClipboardList,
-  User,
-  Settings,
-  HelpCircle,
+  Home, Compass, LayoutGrid, BookOpen, ClipboardList, User,
+  Settings, HelpCircle,
 } from "lucide-react";
 
 export const sidebarRoutes = [
-  { label: "Discover", path: "/", icon: Compass },
+  { label: "Home", path: "/", icon: Home },
+  { label: "Discover", path: "/discover", icon: Compass },
   { label: "Trips", path: "/trips", icon: LayoutGrid },
   { label: "Community", path: "/community", icon: BookOpen },
   { label: "Checklists", path: "/checklists", icon: ClipboardList },
@@ -22,7 +18,8 @@ export const footerRoutes = [
 ];
 
 export const topNavRoutes = [
-  { label: "Discover", path: "/" },
+  { label: "Home", path: "/" },
+  { label: "Discover", path: "/discover" },
   { label: "Trips", path: "/trips" },
   { label: "Feed", path: "/community" },
   { label: "Checklist", path: "/checklists" },
