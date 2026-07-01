@@ -23,120 +23,159 @@ const navItemVariants = {
 const glowPulse = {
   animate: {
     boxShadow: [
-      "0 0 0 0 rgba(22, 163, 74, 0.4)",
-      "0 0 0 8px rgba(22, 163, 74, 0)",
-      "0 0 0 0 rgba(22, 163, 74, 0)",
+      "0 0 0 0 rgba(16, 185, 129, 0.5)",
+      "0 0 0 10px rgba(16, 185, 129, 0)",
+      "0 0 0 0 rgba(16, 185, 129, 0)",
     ],
-    transition: { duration: 2, repeat: Infinity, ease: "easeOut" },
+    transition: { duration: 2.5, repeat: Infinity, ease: "easeOut" },
   },
 };
 
 function SidebarContent({ onNavClick }) {
   return (
-    <div className="flex flex-col h-full bg-gradient-to-b from-emerald-950 via-emerald-900 to-green-900 text-white">
-      {/* Brand */}
-      <div className="relative px-6 py-6 overflow-hidden">
-        <div className="absolute -top-6 -right-6 w-24 h-24 bg-emerald-500/10 rounded-full blur-xl" />
-        <div className="absolute -bottom-6 -left-6 w-16 h-16 bg-green-500/10 rounded-full blur-xl" />
-        <div className="relative">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-green-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+    <div className="flex flex-col h-full bg-gradient-to-b from-emerald-950 via-emerald-900 to-emerald-950 text-white relative overflow-hidden">
+      {/* Animated gradient overlay */}
+      <div
+        className="absolute inset-0 bg-gradient-to-br from-emerald-400/5 via-transparent to-green-400/5 animate-gradient pointer-events-none"
+        style={{ backgroundSize: "200% 200%" }}
+      />
+
+      {/* Subtle dot pattern overlay */}
+      <div
+        className="absolute inset-0 opacity-[0.04] pointer-events-none"
+        style={{
+          backgroundImage: "radial-gradient(circle at 1px 1px, rgba(255,255,255,0.8) 1px, transparent 0)",
+          backgroundSize: "20px 20px",
+        }}
+      />
+
+      {/* Sidebar scroll area */}
+      <div className="flex flex-col h-full overflow-hidden">
+        {/* Brand */}
+        <div className="relative px-6 pt-6 pb-4 overflow-hidden shrink-0">
+          <div className="absolute -top-6 -right-6 w-32 h-32 bg-emerald-400/10 rounded-full blur-2xl" />
+          <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-green-400/10 rounded-full blur-2xl" />
+          <div className="relative flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-green-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 ring-1 ring-white/10">
               <span className="text-white font-bold text-sm">CM</span>
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight text-white">CampMate</h1>
-              <p className="text-[10px] text-emerald-300/70 font-medium">Trip Management</p>
+              <p className="text-[10px] text-emerald-300/60 font-medium tracking-wide">Trip Management</p>
             </div>
           </div>
         </div>
-      </div>
 
-      {/* Main Menu */}
-      <div className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto">
-        <p className="px-3 text-[10px] uppercase tracking-[0.15em] text-emerald-300/50 mb-3 font-semibold">
-          Main Menu
-        </p>
-        {sidebarRoutes.map(({ icon: Icon, label, path }, i) => (
-          <motion.div
-            key={label}
-            custom={i}
-            variants={navItemVariants}
-            initial="hidden"
-            animate="visible"
-          >
-            <NavLink
-              to={path}
-              onClick={onNavClick}
-              className={({ isActive }) =>
-                `group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-200 relative ${
-                  isActive
-                    ? "bg-white/10 text-white shadow-sm"
-                    : "text-emerald-200/70 hover:bg-white/5 hover:text-white"
-                }`
-              }
+        {/* Gradient separator */}
+        <div className="mx-5 h-px bg-gradient-to-r from-emerald-400/30 via-emerald-600/20 to-transparent shrink-0" />
+
+        {/* Main Menu */}
+        <div className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto overflow-x-hidden scrollbar-thin">
+          <p className="px-3 text-[10px] uppercase tracking-[0.2em] text-emerald-300/40 mb-3 font-semibold">
+            Main Menu
+          </p>
+          {sidebarRoutes.map(({ icon: Icon, label, path }, i) => (
+            <motion.div
+              key={label}
+              custom={i}
+              variants={navItemVariants}
+              initial="hidden"
+              animate="visible"
             >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeTab"
-                      className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-500/20 to-green-500/10 border border-white/10"
-                      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-                    />
-                  )}
-                  <span
-                    className={`absolute left-0 top-1/2 -translate-y-1/2 h-6 w-[3px] rounded-r-full transition-all duration-300 ${
-                      isActive ? "bg-emerald-400 shadow-sm shadow-emerald-400/50" : "bg-transparent"
-                    }`}
-                  />
-                  <span className="relative z-10 flex items-center gap-3">
+              <NavLink
+                to={path}
+                onClick={onNavClick}
+                className={({ isActive }) =>
+                  `group relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all duration-300 ${
+                    isActive
+                      ? "text-white"
+                      : "text-emerald-200/60 hover:text-white"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {/* Active background with gradient and border */}
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeTab"
+                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-emerald-400/15 via-emerald-500/10 to-green-500/5 border border-emerald-400/20 shadow-lg shadow-emerald-500/10"
+                        transition={{ type: "spring", stiffness: 350, damping: 35 }}
+                      />
+                    )}
+
+                    {/* Hover background glow */}
+                    <span className="absolute inset-0 rounded-xl bg-white/0 group-hover:bg-white/[0.06] transition-all duration-300" />
+
+                    {/* Active left accent bar */}
                     <span
-                      className={`shrink-0 flex items-center justify-center w-[22px] h-[22px] transition-all duration-200 ${
-                        isActive ? "text-emerald-300" : "text-emerald-300/50 group-hover:text-emerald-200"
+                      className={`absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full transition-all duration-300 ${
+                        isActive
+                          ? "bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.5)]"
+                          : "bg-transparent group-hover:bg-emerald-400/40"
                       }`}
-                    >
-                      <Icon size={18} />
+                    />
+
+                    {/* Icon + Label */}
+                    <span className="relative z-10 flex items-center gap-3">
+                      <span
+                        className={`shrink-0 flex items-center justify-center w-[22px] h-[22px] transition-all duration-300 ${
+                          isActive
+                            ? "text-emerald-300"
+                            : "text-emerald-300/40 group-hover:text-emerald-300/80"
+                        }`}
+                      >
+                        <Icon size={18} />
+                      </span>
+                      <span className="relative z-10">{label}</span>
                     </span>
-                    <span className="relative z-10">{label}</span>
-                  </span>
-                </>
-              )}
-            </NavLink>
-          </motion.div>
-        ))}
-      </div>
+                  </>
+                )}
+              </NavLink>
+            </motion.div>
+          ))}
+        </div>
 
-      {/* CTA */}
-      <div className="px-4 py-4">
-        <motion.button
-          whileHover={{ scale: 1.02 }}
-          whileTap={{ scale: 0.98 }}
-          variants={glowPulse}
-          animate="animate"
-          className="w-full bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white text-sm font-semibold py-3 rounded-xl transition-all duration-200 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
-        >
-          <Plus size={16} className="shrink-0" />
-          Plan New Trip
-        </motion.button>
-      </div>
+        {/* Gradient separator */}
+        <div className="mx-5 h-px bg-gradient-to-r from-emerald-400/30 via-emerald-600/20 to-transparent shrink-0" />
 
-      {/* Footer */}
-      <div className="px-3 py-4 border-t border-white/5 space-y-0.5">
-        <p className="px-3 text-[10px] uppercase tracking-[0.15em] text-emerald-300/50 mb-3 font-semibold">
-          Account
-        </p>
-        {footerRoutes.map(({ icon: Icon, label }) => (
+        {/* CTA */}
+        <div className="px-4 py-4 shrink-0">
           <motion.button
-            key={label}
-            type="button"
-            whileHover={{ x: 4 }}
-            transition={{ type: "spring", stiffness: 300, damping: 20 }}
-            className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-emerald-200/50 hover:text-emerald-200 hover:bg-white/5 transition-all w-full text-left"
+            whileHover={{ scale: 1.03, boxShadow: "0 0 20px rgba(16,185,129,0.3)" }}
+            whileTap={{ scale: 0.97 }}
+            variants={glowPulse}
+            animate="animate"
+            className="group relative w-full overflow-hidden rounded-xl bg-gradient-to-r from-emerald-500 to-green-500 hover:from-emerald-400 hover:to-green-400 text-white text-sm font-semibold py-3 transition-all duration-500 shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2"
           >
-            <Icon size={16} className="shrink-0" />
-            {label}
+            {/* Shimmer overlay */}
+            <span className="absolute inset-0 translate-x-[-100%] group-hover:translate-x-[100%] bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-700" />
+            <Plus size={16} className="shrink-0 transition-transform duration-300 group-hover:rotate-90" />
+            Plan New Trip
           </motion.button>
-        ))}
+        </div>
+
+        {/* Footer */}
+        <div className="px-3 py-4 space-y-0.5 shrink-0">
+          <p className="px-3 text-[10px] uppercase tracking-[0.2em] text-emerald-300/40 mb-3 font-semibold">
+            Account
+          </p>
+          {footerRoutes.map(({ icon: Icon, label }) => (
+            <motion.button
+              key={label}
+              type="button"
+              whileHover={{ x: 4 }}
+              transition={{ type: "spring", stiffness: 300, damping: 20 }}
+              className="group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm text-emerald-200/40 hover:text-emerald-200 hover:bg-white/[0.06] transition-all duration-300 w-full text-left relative overflow-hidden"
+            >
+              <Icon
+                size={16}
+                className="shrink-0 transition-all duration-300 group-hover:text-emerald-400"
+              />
+              <span className="transition-all duration-300">{label}</span>
+            </motion.button>
+          ))}
+        </div>
       </div>
     </div>
   );

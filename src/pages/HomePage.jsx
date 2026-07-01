@@ -84,13 +84,60 @@ function AboutSection() {
   ];
 
   return (
-    <motion.section
-      variants={fadeUp}
-      initial="hidden"
-      whileInView="visible"
-      viewport={viewport}
-      className="bg-white rounded-2xl p-6"
-    >
+  <motion.section
+    variants={fadeUp}
+    initial="hidden"
+    whileInView="visible"
+    viewport={viewport}
+    whileHover={{ y: -4, scale: 1.01, boxShadow: "0 20px 45px -20px rgba(16, 185, 129, 0.25)" }}
+    transition={{ duration: 0.35, ease: "easeOut" }}
+    className="relative overflow-hidden bg-white rounded-2xl p-6 shadow-sm transition-all duration-300"
+  >
+    {/* Animated background layer */}
+    <div className="absolute inset-0 -z-0 overflow-hidden rounded-2xl">
+      <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,_rgba(16,185,129,0.18),_transparent_45%),radial-gradient(circle_at_bottom_right,_rgba(132,204,22,0.16),_transparent_40%)]" />
+      <div className="absolute inset-0 opacity-20 bg-[linear-gradient(rgba(255,255,255,0.7)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.7)_1px,transparent_1px)] bg-[size:32px_32px]" />
+
+      <motion.div
+        className="absolute -top-16 -left-16 w-56 h-56 rounded-full bg-green-200/40 blur-3xl"
+        animate={{
+          x: [0, 30, -20, 0],
+          y: [0, 20, -10, 0],
+          scale: [1, 1.15, 0.95, 1],
+        }}
+        transition={{ duration: 14, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute top-10 right-0 w-64 h-64 rounded-full bg-emerald-100/50 blur-3xl"
+        animate={{
+          x: [0, -25, 15, 0],
+          y: [0, 15, -20, 0],
+          scale: [1, 0.9, 1.1, 1],
+        }}
+        transition={{ duration: 18, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute bottom-0 left-1/3 w-48 h-48 rounded-full bg-lime-100/40 blur-3xl"
+        animate={{
+          x: [0, 20, -15, 0],
+          y: [0, -15, 10, 0],
+        }}
+        transition={{ duration: 16, repeat: Infinity, ease: "easeInOut" }}
+      />
+      <motion.div
+        className="absolute top-16 right-20 h-24 w-24 rounded-full border border-green-200/60"
+        animate={{ rotate: 360, scale: [1, 1.08, 1] }}
+        transition={{ duration: 20, repeat: Infinity, ease: "linear" }}
+      />
+      <motion.div
+        className="absolute bottom-8 left-8 h-16 w-16 rounded-full bg-white/40 blur-2xl"
+        animate={{ y: [0, -12, 0], opacity: [0.4, 0.7, 0.4] }}
+        transition={{ duration: 10, repeat: Infinity, ease: "easeInOut" }}
+      />
+    </div>
+
+    {/* Foreground content */}
+    <div className="relative z-10">
       <h2 className="text-xl font-bold text-gray-900">
         Why Choose CampMate?
       </h2>
@@ -113,16 +160,13 @@ function AboutSection() {
             className="p-4 rounded-xl border bg-gray-50 hover:bg-green-50 transition"
           >
             <item.Icon className="text-green-700 mb-2" />
-            <h3 className="font-semibold text-gray-900">
-              {item.title}
-            </h3>
-            <p className="text-sm text-gray-500">
-              {item.desc}
-            </p>
+            <h3 className="font-semibold text-gray-900">{item.title}</h3>
+            <p className="text-sm text-gray-500">{item.desc}</p>
           </motion.div>
         ))}
       </motion.div>
-    </motion.section>
+    </div>
+  </motion.section>
   );
 }
 
