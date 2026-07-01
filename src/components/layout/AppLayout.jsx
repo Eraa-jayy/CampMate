@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -187,14 +187,18 @@ export default function AppLayout({
   className = "",
 }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const isSignedIn = !!localStorage.getItem("campmate_token");
+  const [isSignedIn, setIsSignedIn] = useState(false);
+
+  useEffect(() => {
+    setIsSignedIn(!!localStorage.getItem("campmate_token"));
+  }, []);
 
   return (
     <div className="min-h-screen bg-surface font-sans text-gray-900">
       {/* Mobile menu button */}
       <button
         onClick={() => setSidebarOpen(true)}
-        className="fixed top-4 left-4 z-50 lg:hidden w-10 h-10 rounded-xl bg-white shadow-md flex items-center justify-center"
+        className="fixed top-4 left-4 z-50 lg:hidden w-10 h-10 rounded-xl bg-white shadow-md flex items-center justify-center ring-1 ring-gray-200"
         aria-label="Open menu"
       >
         <Menu size={20} className="text-gray-700" />
@@ -237,9 +241,7 @@ export default function AppLayout({
       </AnimatePresence>
 
       {/* Top navigation - hidden when signed in */}
-      {showTopNav && !isSignedIn && (
-        <TopNavBar />
-      )}
+      {showTopNav && !isSignedIn && <TopNavBar />}
 
       {/* Main content */}
       <main className={`lg:ml-[240px] min-h-screen ${showTopNav && !isSignedIn ? "pt-[60px]" : ""} ${className}`}>

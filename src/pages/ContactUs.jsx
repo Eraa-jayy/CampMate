@@ -1,7 +1,8 @@
 import { motion } from "framer-motion";
-import { MapPin, Mail, Phone, Send } from "lucide-react";
+import { MapPin, Mail, Phone, Send, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import HomeNavbar from "../components/layout/HomeNavbar";
+import Footer from "../components/layout/Footer";
 import { fadeUp, staggerContainer, buttonHover } from "../utils/animations";
 
 export default function ContactUs() {
@@ -25,18 +26,21 @@ export default function ContactUs() {
     >
       <HomeNavbar />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 pb-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-10"
         >
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+            <MessageCircle size={14} />
+            Get in touch
+          </div>
           <h1 className="text-3xl font-black text-gray-900">
-            Contact CampMate
+            Contact CampMate Sri Lanka
           </h1>
           <p className="text-gray-600 mt-2 text-sm max-w-xl mx-auto">
-            Have questions, feedback, or need help planning your camping trip?
-            We're here to help you explore nature better.
+            Have questions about eco-camping, wildlife escapes, or the best regions to explore? We're here to help you plan a responsible Sri Lanka adventure.
           </p>
         </motion.div>
 
@@ -62,7 +66,7 @@ export default function ContactUs() {
                 placeholder="Your Name"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#2d5f2d]"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-[#3A7D44] focus:ring-2 focus:ring-[#3A7D44]/20"
                 required
               />
               <input
@@ -71,7 +75,7 @@ export default function ContactUs() {
                 placeholder="Your Email"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full px-4 py-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#2d5f2d]"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-[#3A7D44] focus:ring-2 focus:ring-[#3A7D44]/20"
                 required
               />
               <textarea
@@ -80,7 +84,7 @@ export default function ContactUs() {
                 value={form.message}
                 onChange={handleChange}
                 rows="5"
-                className="w-full px-4 py-3 border rounded-xl text-sm outline-none focus:ring-2 focus:ring-[#2d5f2d]"
+                className="w-full rounded-xl border border-gray-200 px-4 py-3 text-sm text-gray-900 outline-none transition focus:border-[#3A7D44] focus:ring-2 focus:ring-[#3A7D44]/20"
                 required
               />
               <motion.button
@@ -102,15 +106,15 @@ export default function ContactUs() {
               <div className="space-y-4 text-sm text-gray-600">
                 <div className="flex items-center gap-3">
                   <MapPin className="text-[#2d5f2d]" size={18} />
-                  University of Ruhuna, Matara
+                  Ella, Uva Province, Sri Lanka
                 </div>
                 <div className="flex items-center gap-3">
                   <Mail className="text-[#2d5f2d]" size={18} />
-                  hello@campmate.com{" "}
+                  hello@campmate.lk
                 </div>
                 <div className="flex items-center gap-3">
                   <Phone className="text-[#2d5f2d]" size={18} />
-                  +94 772 154 261
+                  +94 77 123 4567
                 </div>
               </div>
             </div>
@@ -120,13 +124,14 @@ export default function ContactUs() {
                 We're here for explorers
               </h3>
               <p className="text-sm text-green-100">
-                Whether you're planning a weekend trip or a mountain adventure,
-                CampMate helps you every step of the way.
+                Whether you're planning a weekend stay in the highlands or a coastal nature getaway, CampMate helps you every step of the way.
               </p>
             </div>
           </motion.div>
         </motion.div>
       </div>
+
+      <Footer />
     </motion.div>
   );
 }

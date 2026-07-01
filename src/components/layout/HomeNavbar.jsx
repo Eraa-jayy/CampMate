@@ -3,6 +3,15 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search, User, Menu, X } from "lucide-react";
 
+const navItems = [
+  { label: "Home", path: "/" },
+  { label: "Free Campsites", path: "/discover" },
+  { label: "Paid Campsites", path: "/paid-campsites" },
+  { label: "Camping Guides", path: "/guides" },
+  { label: "About", path: "/about" },
+  { label: "Contact", path: "/contact" },
+];
+
 const navVariants = {
   hidden: { y: -80, opacity: 0 },
   visible: {
@@ -11,12 +20,6 @@ const navVariants = {
     transition: { duration: 0.8, ease: [0.22, 1, 0.36, 1] },
   },
 };
-
-const navItems = [
-  { label: "Home", path: "/" },
-  { label: "About Us", path: "/about" },
-  { label: "Contact Us", path: "/contact" },
-];
 
 function HomeNavbar() {
   const navigate = useNavigate();
@@ -64,7 +67,9 @@ function HomeNavbar() {
             transition={{ type: "spring", stiffness: 300 }}
             className="text-xl sm:text-2xl font-black tracking-wide text-white cursor-pointer"
           >
-            <Link to="/">CampMate</Link>
+            <Link to="/" className="inline-flex items-center gap-2">
+              CampMate Sri Lanka
+            </Link>
           </motion.span>
         </div>
 
@@ -113,7 +118,7 @@ function HomeNavbar() {
           {/* Mobile menu */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-white"
+            className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-white bg-white/10 ring-1 ring-white/20"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}

@@ -112,6 +112,9 @@ function FeaturedSection({ campsites }) {
 
 function NearbyCard({ campsite }) {
   const tags = typeof campsite.tags === "string" ? JSON.parse(campsite.tags) : campsite.tags || [];
+  const formatPrice = (value) =>
+    new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 0 }).format(value || 0);
+
   return (
     <motion.div
       variants={fadeUp}
@@ -138,7 +141,7 @@ function NearbyCard({ campsite }) {
         </div>
         <div className="flex items-center justify-between">
           <span className="text-sm text-gray-900">
-            <span className="font-bold">${campsite.price}</span>
+            <span className="font-bold">{formatPrice(campsite.price)}</span>
             <span className="text-gray-400 font-normal">/night</span>
           </span>
           <span className="text-xs font-semibold text-primary-light hover:underline">Book Now</span>
@@ -175,8 +178,8 @@ function ExplorerMapCard() {
           </div>
           <div>
             <p className="text-xs text-gray-400 mb-0.5">Current Discovery</p>
-            <p className="text-sm font-semibold text-gray-900">Asheville, NC Region</p>
-            <p className="text-xs text-emerald-600 font-medium mt-0.5">14 Active Campsites Found</p>
+            <p className="text-sm font-semibold text-gray-900">Central Highlands & Coastal Belt</p>
+            <p className="text-xs text-emerald-600 font-medium mt-0.5">4 Sri Lankan Eco Stays Found</p>
           </div>
         </div>
         <button className="w-full bg-primary hover:bg-primary-dark text-white text-sm font-semibold py-2.5 rounded-xl transition-colors">
@@ -232,10 +235,10 @@ export default function DiscoverPage() {
       >
         <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="mt-20 lg:mt-10">
           <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight max-w-2xl">
-            Find your perfect wilderness retreat.
+            Find your perfect Sri Lankan wilderness retreat.
           </motion.h1>
           <motion.p variants={fadeUp} className="text-gray-500 mt-3 text-base max-w-lg leading-relaxed">
-            Discover hand-picked campsites from the misty Blue Ridge to the rugged Sierra peaks.
+            Discover hand-picked campsites from the misty Central Highlands to the wild beaches of the southern coast.
           </motion.p>
         </motion.div>
         <SearchBar />

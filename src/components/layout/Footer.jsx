@@ -1,12 +1,15 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MapPin, Mail, Phone } from "lucide-react";
+import { MapPin, Mail, Phone, ArrowRight } from "lucide-react";
 import { fadeUp, staggerContainer, viewport } from "../../utils/animations";
 
 const footerLinks = [
   { label: "Home", path: "/" },
-  { label: "About Us", path: "/about" },
-  { label: "Contact Us", path: "/contact" },
+  { label: "Free Campsites", path: "/discover" },
+  { label: "Paid Campsites", path: "/paid-campsites" },
+  { label: "Camping Guides", path: "/guides" },
+  { label: "About", path: "/about" },
+  { label: "Contact", path: "/contact" },
 ];
 
 function Footer() {
@@ -37,13 +40,13 @@ function Footer() {
           <motion.div variants={fadeUp}>
             <Link
               to="/"
-              className="text-2xl font-black tracking-wide text-white"
+              className="inline-flex items-center gap-2 text-2xl font-black tracking-wide text-white"
             >
-              CampMate
+              CampMate Sri Lanka
             </Link>
 
             <p className="mt-3 text-sm text-green-100 leading-relaxed max-w-xs">
-              Discover campsites, plan adventures, and explore nature like never before.
+              Discover free camping locations, mountain escapes, riverside stays, and paid eco-camps in one place.
             </p>
           </motion.div>
 
@@ -61,8 +64,9 @@ function Footer() {
                 <li key={label}>
                   <Link
                     to={path}
-                    className="text-sm text-green-200 hover:text-white transition-all duration-300 hover:translate-x-1 inline-block"
+                    className="inline-flex items-center gap-1 text-sm text-green-200 transition-all duration-300 hover:translate-x-1 hover:text-white"
                   >
+                    <ArrowRight size={14} />
                     {label}
                   </Link>
                 </li>
@@ -82,17 +86,17 @@ function Footer() {
             <ul className="space-y-3 text-sm text-green-200">
               <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <MapPin size={14} />
-                University of Ruhuna, Matara
+                Ella, Uva Province, Sri Lanka
               </li>
 
               <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <Mail size={14} />
-                hello@campmate.com
+                hello@campmate.lk
               </li>
 
               <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <Phone size={14} />
-                +94 772 154 261
+                +94 77 123 4567
               </li>
             </ul>
           </motion.div>
@@ -105,7 +109,7 @@ function Footer() {
           className="mt-10 pt-6 border-t border-white/20 text-center"
         >
           <p className="text-xs text-green-200">
-            © {new Date().getFullYear()} CampMate. All Rights Reserved.
+            © {new Date().getFullYear()} CampMate Sri Lanka. All Rights Reserved.
           </p>
         </motion.div>
 
