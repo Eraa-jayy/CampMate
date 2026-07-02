@@ -1,29 +1,30 @@
 import { motion } from "framer-motion";
 import HomeNavbar from "../components/layout/HomeNavbar";
-import { MapPin, Compass, Users, Shield } from "lucide-react";
-import { fadeUp, staggerContainer, cardHover } from "../utils/animations";
+import Footer from "../components/layout/Footer";
+import { MapPin, Compass, Users, Shield, Sparkles } from "lucide-react";
+import { fadeUp, staggerContainer } from "../utils/animations";
 
 export default function AboutUs() {
   const features = [
     {
       Icon: MapPin,
       title: "Discover Hidden Places",
-      desc: "Find unique and unexplored camping destinations easily.",
+      desc: "Explore lesser-known camps in the Central Highlands, rainforests, and coastal regions.",
     },
     {
       Icon: Compass,
-      title: "Smart Trip Planning",
-      desc: "Plan your outdoor adventures with simple tools.",
+      title: "Plan Around Seasons",
+      desc: "Choose the right timing for mountain treks, beach stays, and wildlife viewing.",
     },
     {
       Icon: Users,
-      title: "Community Driven",
-      desc: "Learn from real campers and their experiences.",
+      title: "Local Insight",
+      desc: "Learn from travelers and guides who know Sri Lanka's landscapes intimately.",
     },
     {
       Icon: Shield,
-      title: "Safe Exploration",
-      desc: "Get safety insights and travel recommendations.",
+      title: "Responsible Exploration",
+      desc: "Travel with practical advice that respects nature, protected areas, and local communities.",
     },
   ];
 
@@ -35,20 +36,21 @@ export default function AboutUs() {
     >
       <HomeNavbar />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10 pb-16">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           className="text-center mb-12"
         >
-          <h1 className="text-3xl font-black text-gray-900">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-sm font-semibold text-emerald-700">
+            <Sparkles size={14} />
             About CampMate
+          </div>
+          <h1 className="text-3xl font-black text-gray-900">
+            A calmer way to explore Sri Lanka's wild beauty.
           </h1>
           <p className="text-gray-600 mt-3 text-sm max-w-2xl mx-auto">
-            CampMate is your trusted companion for discovering breathtaking
-            camping locations, planning adventures, and connecting with nature.
-            We believe outdoor experiences should be simple, safe, and
-            unforgettable.
+            CampMate is your trusted companion for discovering eco-friendly camping, scenic trails, and immersive nature escapes across Sri Lanka—from cloud forests and mountains to serene beaches.
           </p>
         </motion.div>
 
@@ -67,9 +69,7 @@ export default function AboutUs() {
               Our Mission
             </h2>
             <p className="text-sm text-gray-600 leading-relaxed">
-              To make camping accessible to everyone by providing a platform
-              where users can discover, plan, and enjoy outdoor experiences
-              effortlessly and safely.
+              To make responsible travel easier by helping visitors discover meaningful camping experiences across Sri Lanka's national parks, highlands, and coastal landscapes.
             </p>
           </motion.div>
 
@@ -81,8 +81,7 @@ export default function AboutUs() {
               Our Vision
             </h2>
             <p className="text-sm text-gray-600 leading-relaxed">
-              To become the world's most trusted camping and outdoor discovery
-              platform, connecting millions of nature lovers globally.
+              To become Sri Lanka's most trusted platform for eco-tourism, conservation-minded adventure, and nature-led stays.
             </p>
           </motion.div>
         </motion.div>
@@ -129,12 +128,12 @@ export default function AboutUs() {
             Built for Nature Lovers
           </h2>
           <p className="text-sm text-green-100 max-w-2xl mx-auto">
-            Whether you're a solo traveler, photographer, or adventure seeker,
-            CampMate helps you explore nature safely and meaningfully with
-            trusted information and real experiences.
+            Whether you're a solo traveler, wildlife photographer, or weekend explorer, CampMate helps you experience Sri Lanka's wild beauty with thoughtful planning and trusted local insight.
           </p>
         </motion.div>
       </div>
+
+      <Footer />
     </motion.div>
   );
 }

@@ -1,5 +1,5 @@
 ﻿import { lazy, Suspense } from "react";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { motion } from "framer-motion";
 
 const HomePage = lazy(() => import("./pages/HomePage"));
@@ -11,8 +11,11 @@ const ChecklistsPage = lazy(() => import("./pages/ChecklistsPage"));
 const ProfilePage = lazy(() => import("./pages/ProfilePage"));
 const ContactUs = lazy(() => import("./pages/ContactUs"));
 const AboutUs = lazy(() => import("./pages/AboutUs"));
+const PaidCampsitesPage = lazy(() => import("./pages/PaidCampsitesPage"));
+const GuidesPage = lazy(() => import("./pages/GuidesPage"));
 const Login = lazy(() => import("./pages/Login"));
 const Signup = lazy(() => import("./pages/Signup"));
+const NotFound = lazy(() => import("./pages/NotFound"));
 
 function PageLoader() {
   return (
@@ -40,8 +43,12 @@ export default function App() {
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/contact" element={<ContactUs />} />
           <Route path="/about" element={<AboutUs />} />
+          <Route path="/paid-campsites" element={<PaidCampsitesPage />} />
+          <Route path="/guides" element={<GuidesPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
+          <Route path="/404" element={<NotFound />} />
+          <Route path="*" element={<Navigate to="/404" replace />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

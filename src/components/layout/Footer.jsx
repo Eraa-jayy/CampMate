@@ -1,12 +1,12 @@
 import { Link } from "react-router-dom";
 import { motion } from "framer-motion";
-import { MapPin, Mail, Phone } from "lucide-react";
+import { MapPin, Mail, Phone, ArrowRight } from "lucide-react";
 import { fadeUp, staggerContainer, viewport } from "../../utils/animations";
 
 const footerLinks = [
   { label: "Home", path: "/" },
-  { label: "About Us", path: "/about" },
-  { label: "Contact Us", path: "/contact" },
+  { label: "About", path: "/about" },
+  { label: "Contact", path: "/contact" },
 ];
 
 function Footer() {
@@ -30,25 +30,28 @@ function Footer() {
 
       {/* CONTENT */}
       <div className="relative max-w-7xl mx-auto px-6 py-14">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
 
-          {/* BRAND */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-12 items-start">
+
+          {/* BRAND (LEFT) */}
           <motion.div variants={fadeUp}>
             <Link
               to="/"
-              className="text-2xl font-black tracking-wide text-white"
+              className="inline-flex items-center gap-2 text-2xl font-black tracking-wide text-white"
             >
               CampMate
             </Link>
 
             <p className="mt-3 text-sm text-green-100 leading-relaxed max-w-xs">
-              Discover hidden campsites, plan adventures, and explore nature
-              with confidence. Your journey starts here.
+              Discover free camping locations, mountain escapes, riverside stays, and paid eco-camps in one place.
             </p>
           </motion.div>
 
-          {/* LINKS */}
-          <motion.div variants={fadeUp}>
+          {/* QUICK LINKS (CENTER FIXED) */}
+          <motion.div
+            variants={fadeUp}
+            className="flex flex-col items-center text-center"
+          >
             <h4 className="text-sm font-semibold text-white mb-4">
               Quick Links
             </h4>
@@ -58,8 +61,9 @@ function Footer() {
                 <li key={label}>
                   <Link
                     to={path}
-                    className="text-sm text-green-200 hover:text-white transition-all duration-300 hover:translate-x-1 inline-block"
+                    className="inline-flex items-center gap-1 text-sm text-green-200 transition-all duration-300 hover:translate-x-1 hover:text-white"
                   >
+                    <ArrowRight size={14} />
                     {label}
                   </Link>
                 </li>
@@ -67,29 +71,33 @@ function Footer() {
             </ul>
           </motion.div>
 
-          {/* CONTACT */}
-          <motion.div variants={fadeUp}>
+          {/* CONTACT (RIGHT FIXED) */}
+          <motion.div
+            variants={fadeUp}
+            className="flex flex-col items-end text-right"
+          >
             <h4 className="text-sm font-semibold text-white mb-4">
               Contact Info
             </h4>
 
             <ul className="space-y-3 text-sm text-green-200">
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
+              <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <MapPin size={14} />
-                123 Forest Trail, Pine Valley
+                University of Ruhuna, Matara, Sri Lanka
               </li>
 
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
+              <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <Mail size={14} />
-                hello@campmate.com
+                hello@campmate.lk
               </li>
 
-              <li className="flex items-center gap-2 hover:text-white transition-colors">
+              <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <Phone size={14} />
-                +1 (555) 123-4567
+                +94 77 123 4567
               </li>
             </ul>
           </motion.div>
+
         </div>
 
         {/* BOTTOM LINE */}
@@ -101,6 +109,7 @@ function Footer() {
             © {new Date().getFullYear()} CampMate. All Rights Reserved.
           </p>
         </motion.div>
+
       </div>
     </motion.footer>
   );

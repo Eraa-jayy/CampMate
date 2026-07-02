@@ -19,17 +19,17 @@ const fallbackCategories = [
   {
     id: 1, name: "Shelter & Sleep", icon: "shopping-bag",
     items: [
-      { id: 1, label: "4-Season Tent", checked: false },
-      { id: 2, label: "Sleeping Pad", checked: true },
-      { id: 3, label: "Camp Pillow", checked: false },
+      { id: 1, label: "Lightweight Tent", checked: false },
+      { id: 2, label: "Sleeping Mat", checked: true },
+      { id: 3, label: "Sarong / Camp Blanket", checked: false },
     ],
   },
   {
     id: 2, name: "Cooking & Food", icon: "utensils",
     items: [
-      { id: 4, label: "Propane Stove", checked: false },
+      { id: 4, label: "Portable Gas Stove", checked: false },
       { id: 5, label: "Mess Kit", checked: true },
-      { id: 6, label: "Water Filter", checked: false },
+      { id: 6, label: "Water Purification Tablets", checked: false },
     ],
   },
   {
@@ -37,15 +37,16 @@ const fallbackCategories = [
     items: [
       { id: 7, label: "First Aid Kit", checked: true },
       { id: 8, label: "Emergency Blanket", checked: false },
-      { id: 9, label: "Bear Spray", checked: false },
+      { id: 9, label: "Mosquito Repellent", checked: false },
+      { id: 10, label: "Leech Socks", checked: false },
     ],
   },
   {
     id: 4, name: "Tools & Navigation", icon: "wrench",
     items: [
-      { id: 10, label: "Multi-tool", checked: true },
-      { id: 11, label: "Headlamp", checked: false },
-      { id: 12, label: "Topo Map", checked: false },
+      { id: 11, label: "Multi-tool", checked: true },
+      { id: 12, label: "Headlamp", checked: false },
+      { id: 13, label: "Offline Trail Map", checked: false },
     ],
   },
 ];
@@ -173,15 +174,15 @@ export default function ChecklistsPage() {
             <ChevronRight size={12} />
             <span className="uppercase tracking-wider text-white/70">Checklists</span>
           </motion.div>
-          <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">The Great Expedition</motion.h1>
+          <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3">Knuckles Range Expedition</motion.h1>
           <motion.p variants={fadeUp} className="text-white/60 text-sm leading-relaxed max-w-xl mb-7">
-            Prepare for your upcoming mountain trek. Ensure every piece of gear is accounted for before you hit the trail.
+            Prepare for your upcoming cloud-forest trek. Ensure every piece of gear is accounted for before you hit the trail.
           </motion.p>
           <motion.div variants={fadeUp} className="flex items-center gap-3 flex-wrap">
             {[
               { icon: Calendar, label: "Oct 12 – 16" },
-              { icon: MapPin, label: "14.2 Miles" },
-              { icon: Thermometer, label: "45°F – 62°F" },
+              { icon: MapPin, label: "22.8 km" },
+              { icon: Thermometer, label: "16°C – 24°C" },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-2 bg-white/10 border border-white/10 text-white text-xs font-medium px-4 py-2 rounded-full">
                 <Icon size={13} className="text-white/60" />{label}
@@ -205,9 +206,9 @@ export default function ChecklistsPage() {
             </div>
             <div>
               <span className="bg-primary text-white text-[10px] font-bold px-3 py-1 rounded-full tracking-wider inline-block mb-3">EXPERT TIP</span>
-              <h3 className="text-gray-900 font-bold text-lg mb-2 leading-tight">The Golden Rule: Pack Heavy, Fly Light</h3>
+              <h3 className="text-gray-900 font-bold text-lg mb-2 leading-tight">Beat the Monsoon: Pack a Dry Bag</h3>
               <p className="text-gray-600 text-sm leading-relaxed">
-                Place your heaviest items (stove, fuel, food) in the center of your backpack, close to your spine.
+                Central and hill-country trails can turn wet fast. Line your pack with a dry bag and keep gear off the forest floor overnight.
               </p>
             </div>
           </motion.div>
@@ -221,7 +222,7 @@ export default function ChecklistsPage() {
               <span className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Sustainability</span>
             </div>
             <h3 className="text-gray-900 font-bold text-base mb-2">Leave No Trace</h3>
-            <p className="text-gray-500 text-sm leading-relaxed mb-6">Remember to pack a waste bag.</p>
+            <p className="text-gray-500 text-sm leading-relaxed mb-6">Remember to pack a waste bag and carry everything back out with you.</p>
             <button className="flex items-center justify-between w-full group">
               <span className="text-gray-900 text-sm font-semibold">Learn environmental safety</span>
               <div className="w-7 h-7 rounded-full bg-gray-200 group-hover:bg-primary flex items-center justify-center transition-colors">

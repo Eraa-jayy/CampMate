@@ -3,6 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { Search, User, Menu, X } from "lucide-react";
 
+const navItems = [
+  { label: "Home", path: "/" },
+  { label: "About", path: "/about" },
+  { label: "Contact", path: "/contact" },
+];
+
 const navVariants = {
   hidden: { y: -80, opacity: 0 },
   visible: {
@@ -12,22 +18,23 @@ const navVariants = {
   },
 };
 
-const navItems = [
-  { label: "Home", path: "/" },
-  { label: "About Us", path: "/about" },
-  { label: "Contact Us", path: "/contact" },
-];
-
 function HomeNavbar() {
   const navigate = useNavigate();
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 15);
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    const trimmed = searchQuery.trim();
+    navigate(`/discover${trimmed ? `?q=${encodeURIComponent(trimmed)}` : ""}`);
+  };
 
   return (
     <motion.nav
@@ -64,12 +71,14 @@ function HomeNavbar() {
             transition={{ type: "spring", stiffness: 300 }}
             className="text-xl sm:text-2xl font-black tracking-wide text-white cursor-pointer"
           >
-            <Link to="/">CampMate</Link>
+            <Link to="/" className="inline-flex items-center gap-2">
+              CampMate
+            </Link>
           </motion.span>
         </div>
 
         {/* CENTER - NAV LINKS */}
-        <div className="hidden md:flex items-center gap-10">
+        <div className="hidden md:flex items-center gap-8">
           {navItems.map(({ label, path }) => (
             <Link
               key={label}
@@ -82,20 +91,22 @@ function HomeNavbar() {
           ))}
         </div>
 
-        {/* RIGHT - ICONS */}
+        {/* RIGHT - SEARCH + USER + MOBILE MENU */}
         <div className="flex items-center gap-2 sm:gap-3">
-
-          {/* Search */}
-          <div className="hidden sm:flex items-center gap-2 bg-white/15 backdrop-blur-lg border border-white/20 rounded-full px-4 py-2 w-44 lg:w-56 text-white">
+          <form
+            onSubmit={handleSearch}
+            className="hidden sm:flex items-center gap-2 bg-white/15 backdrop-blur-lg border border-white/20 rounded-full px-4 py-2 w-44 lg:w-56 text-white"
+          >
             <Search size={14} />
             <input
               type="text"
-              placeholder="Search campsites..."
+              value={searchQuery}
+              onChange={(event) => setSearchQuery(event.target.value)}
+              placeholder="Search campsites"
               className="bg-transparent placeholder:text-green-100 text-sm outline-none w-full"
             />
-          </div>
+          </form>
 
-          {/* User */}
           <motion.button
             onClick={() => navigate("/signup")}
             whileHover={{
@@ -110,10 +121,9 @@ function HomeNavbar() {
             <User size={18} />
           </motion.button>
 
-          {/* Mobile menu */}
           <button
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-white"
+            className="md:hidden w-9 h-9 rounded-full flex items-center justify-center text-white bg-white/10 ring-1 ring-white/20"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X size={20} /> : <Menu size={20} />}

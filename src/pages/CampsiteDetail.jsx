@@ -76,6 +76,7 @@ function Hero({ campsite }) {
         </div>
         <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-3 leading-tight">{campsite.name}</h1>
         <p className="text-white/80 text-sm sm:text-base max-w-xl leading-relaxed">{campsite.description}</p>
+        <p className="text-white/70 text-sm mt-2">{campsite.location || "Sri Lanka"} • {campsite.province || "Island escape"}</p>
       </motion.div>
     </div>
   );
@@ -88,19 +89,19 @@ function WeatherCard({ campsite }) {
       <div className="flex items-start justify-between mb-1">
         <div>
           <p className="font-semibold text-base">Weather</p>
-          <p className="text-white/60 text-xs mt-0.5">{campsite.weather_location || "Olympic National Park"}</p>
+          <p className="text-white/60 text-xs mt-0.5">{campsite.weather_location || campsite.location || "Sri Lanka"}</p>
         </div>
         <CloudSun size={22} className="text-white/70 mt-0.5" />
       </div>
       <div className="mt-4 mb-5">
-        <span className="text-5xl sm:text-6xl font-light">{campsite.weather_temp || 14}°</span>
+        <span className="text-5xl sm:text-6xl font-light">{campsite.weatherTemp || 20}°</span>
         <span className="text-white/60 text-lg ml-1">C</span>
       </div>
       <div className="border-t border-white/10 pt-4 space-y-2.5">
         {[
-          { label: "Conditions", value: campsite.weather_conditions || "Partly Cloudy" },
-          { label: "Wind", value: campsite.weather_wind || "12 km/h NW" },
-          { label: "Humidity", value: campsite.weather_humidity || "65%" },
+          { label: "Conditions", value: campsite.weatherConditions || "Temperate & calm" },
+          { label: "Wind", value: campsite.weatherWind || "12 km/h" },
+          { label: "Humidity", value: campsite.weatherHumidity || "70%" },
         ].map(({ label, value }) => (
           <div key={label} className="flex justify-between items-center">
             <span className="text-white/50 text-sm">{label}</span>
@@ -115,11 +116,14 @@ function WeatherCard({ campsite }) {
 function BookingCard({ campsite }) {
   const [saved, setSaved] = useState(false);
   if (!campsite) return null;
+  const formatPrice = (value) =>
+    new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 0 }).format(value || 0);
+
   return (
     <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 mt-4">
       <div className="flex items-baseline justify-between mb-4">
         <div>
-          <span className="text-2xl sm:text-3xl font-bold text-gray-900">${campsite.price}</span>
+          <span className="text-2xl sm:text-3xl font-bold text-gray-900">{formatPrice(campsite.price)}</span>
           <span className="text-gray-400 text-sm ml-1">/ night</span>
         </div>
         <span className="text-emerald-600 text-sm font-medium bg-emerald-50 px-2.5 py-1 rounded-full">Available</span>
@@ -149,8 +153,8 @@ function BookingCard({ campsite }) {
             <Car size={16} className="text-emerald-600" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-gray-900">{campsite.distance || "2h 45m drive"}</p>
-            <p className="text-xs text-gray-400">{campsite.weather_location || "From Seattle, WA"}</p>
+            <p className="text-sm font-semibold text-gray-900">{campsite.distance || "Accessible by road"}</p>
+            <p className="text-xs text-gray-400">{campsite.location || "Sri Lanka"}</p>
           </div>
         </div>
       </div>
@@ -193,10 +197,12 @@ function ReviewCard({ review }) {
 }
 
 function Gallery({ images }) {
-  const imgs = images?.length ? images : Array.from({ length: 4 }, (_, i) => ({
-    id: i + 1,
-    src: `https://images.unsplash.com/photo-${["1448375240586-882707db888b", "1504280390367-361c6d9f38f4", "1464822759023-fed622ff2c3b", "1510312305653-8ed496efae75"][i]}?w=600&q=80`,
-  }));
+  const imgs = Array.isArray(images) && images.length
+    ? images.map((src, index) => ({ id: index + 1, src: typeof src === "string" ? src : src.src || src.url }))
+    : Array.from({ length: 4 }, (_, i) => ({
+        id: i + 1,
+        src: `https://images.unsplash.com/photo-${["1448375240586-882707db888b", "1504280390367-361c6d9f38f4", "1464822759023-fed622ff2c3b", "1510312305653-8ed496efae75"][i]}?w=600&q=80`,
+      }));
   return (
     <motion.section variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="mt-8 sm:mt-12">
       <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4 sm:mb-6">Explore the Valley</h2>
@@ -258,7 +264,11 @@ export default function CampsiteDetail() {
   useEffect(() => {
     fetchCampsiteById(id).then((data) => {
       setCampsite(data);
-    }).catch(() => {});
+      setReviews(data?.reviews || []);
+    }).catch(() => {
+      setCampsite(null);
+      setReviews([]);
+    });
   }, [id]);
 
   return (
@@ -284,9 +294,25 @@ export default function CampsiteDetail() {
             <motion.section variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 sm:p-7">
               <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-4">About this Location</h2>
               <p className="text-gray-600 leading-relaxed mb-4 text-sm sm:text-base">{campsite?.description}</p>
-              <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
-                Experience the tranquility of a high-altitude meadow surrounded by ancient evergreens. Perfect for wildlife enthusiasts, the valley is home to elk herds and a diverse array of bird species.
-              </p>
+              <div className="grid sm:grid-cols-2 gap-3 mb-5">
+                <div className="rounded-xl bg-gray-50 p-3">
+                  <p className="text-[11px] uppercase tracking-wider text-gray-400">Region</p>
+                  <p className="text-sm font-semibold text-gray-900">{campsite?.location || "Sri Lanka"}</p>
+                </div>
+                <div className="rounded-xl bg-gray-50 p-3">
+                  <p className="text-[11px] uppercase tracking-wider text-gray-400">Best Season</p>
+                  <p className="text-sm font-semibold text-gray-900">{campsite?.bestSeason || "Year-round"}</p>
+                </div>
+                <div className="rounded-xl bg-gray-50 p-3">
+                  <p className="text-[11px] uppercase tracking-wider text-gray-400">Elevation</p>
+                  <p className="text-sm font-semibold text-gray-900">{campsite?.elevation || "Varies"}</p>
+                </div>
+                <div className="rounded-xl bg-gray-50 p-3">
+                  <p className="text-[11px] uppercase tracking-wider text-gray-400">National Park</p>
+                  <p className="text-sm font-semibold text-gray-900">{campsite?.nationalPark || "Protected landscape"}</p>
+                </div>
+              </div>
+              <p className="text-gray-600 leading-relaxed text-sm sm:text-base">{campsite?.wildlifeInfo || "The surrounding environment is rich with endemic flora and wildlife, making it ideal for slow travel and outdoor discovery."}</p>
               <div className="mt-8">
                 <h3 className="text-lg font-bold text-gray-900 mb-4">Facilities</h3>
                 <FacilitiesGrid facilities={campsite?.facilities || []} />
@@ -299,7 +325,7 @@ export default function CampsiteDetail() {
                 <button className="text-emerald-600 text-sm font-medium hover:underline">Write a Review</button>
               </div>
               <div>
-                {reviews.length === 0 ? (
+                {(reviews || []).length === 0 ? (
                   <div className="py-8 text-center">
                     <p className="text-gray-400 text-sm">No reviews yet. Be the first to share your experience!</p>
                   </div>
@@ -309,7 +335,7 @@ export default function CampsiteDetail() {
               </div>
             </motion.section>
 
-            <Gallery images={null} />
+            <Gallery images={campsite?.gallery || []} />
           </div>
 
           <div className="lg:sticky lg:top-20">

@@ -1,58 +1,76 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+﻿import { useMemo, useState, useEffect } from "react";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import {
-  MapPin, Calendar, Search, Trees, Waves, Mountain,
-  DollarSign, TrendingUp, Filter, Compass, Star, LocateFixed,
-  ChevronRight,
+  MapPin, Search, Trees, Waves, Mountain,
+  DollarSign, Filter, Compass, Star, LocateFixed,
+  ChevronRight, Map
 } from "lucide-react";
 import AppLayout from "../components/layout/AppLayout";
 import { fetchCampsites } from "../services/campService";
 import { fadeUp, staggerContainer, viewport } from "../utils/animations";
 
+// Removed "Popular" from categories
 const categories = [
-  { label: "All Spots", icon: Filter, active: true },
+  { label: "All Spots", icon: Filter },
   { label: "Forest", icon: Trees },
   { label: "Beach", icon: Waves },
   { label: "Mountain", icon: Mountain },
   { label: "Budget", icon: DollarSign },
-  { label: "Popular", icon: TrendingUp },
 ];
 
-function SearchBar() {
+// Sample data for the requested categories in case the API is empty
+const sampleCampsites = [
+  { id: 's1', name: "Sinharaja Eco Reserve", type: "Forest", rating: 4.8, distance: "120 km", tags: '["Forest", "Wildlife"]', price: 3500, image: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?q=80&w=800&auto=format&fit=crop", description: "Deep in the heart of the rainforest." },
+  { id: 's2', name: "Mirissa Secret Cove", type: "Beach", rating: 4.6, distance: "45 km", tags: '["Beach", "Surf"]', price: 5000, image: "https://images.unsplash.com/photo-1504280390224-11e0417937be?q=80&w=800&auto=format&fit=crop", description: "Wake up to the sound of crashing waves." },
+  { id: 's3', name: "Knuckles Peak Camp", type: "Mountain", rating: 4.9, distance: "180 km", tags: '["Mountain", "Hiking"]', price: 4000, image: "https://images.unsplash.com/photo-1517824806704-9040b037703b?q=80&w=800&auto=format&fit=crop", description: "Misty mountains and breathtaking views." },
+  { id: 's4', name: "Ella Backpacker Base", type: "Budget", rating: 4.3, distance: "200 km", tags: '["Budget", "Train"]', price: 1500, image: "https://images.unsplash.com/photo-1537565266751-34ad6e4b9d07?q=80&w=800&auto=format&fit=crop", description: "Affordable stay with a great community vibe." }
+];
+
+function SearchBar({ query, onQueryChange, onSearch }) {
   return (
-    <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-8">
+    <motion.form
+      variants={fadeUp}
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      onSubmit={onSearch}
+      className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-4"
+    >
       <div className="flex items-center gap-2 flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 shadow-sm">
         <MapPin size={15} className="text-gray-400 flex-shrink-0" />
-        <input type="text" placeholder="Where do you want to go?" className="flex-1 text-sm text-gray-700 outline-none placeholder-gray-400 bg-transparent" />
+        <input
+          type="text"
+          value={query}
+          onChange={(event) => onQueryChange(event.target.value)}
+          placeholder="Search campsites in Sri Lanka..."
+          className="flex-1 text-sm text-gray-700 outline-none placeholder-gray-400 bg-transparent"
+        />
       </div>
-      <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-3 shadow-sm sm:w-44">
-        <Calendar size={15} className="text-gray-400 flex-shrink-0" />
-        <span className="text-sm text-gray-400">Add dates</span>
-      </div>
+      {/* Removed Add Dates Div */}
       <motion.button
+        type="submit"
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
         className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
       >
         <Search size={15} /> Explore
       </motion.button>
-    </motion.div>
+    </motion.form>
   );
 }
 
-function CategoryPills() {
-  const [active, setActive] = useState("All Spots");
+function CategoryPills({ activeCategory, onSelectCategory }) {
   return (
-    <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="flex items-center gap-2 mt-8 flex-wrap">
+    <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="flex items-center gap-2 mt-6 flex-wrap">
       {categories.map(({ label, icon: Icon }) => (
         <motion.button
           key={label}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
-          onClick={() => setActive(label)}
+          onClick={() => onSelectCategory(label)}
           className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
-            active === label
+            activeCategory === label
               ? "bg-primary text-white border-primary"
               : "bg-white text-gray-600 border-gray-200 hover:border-gray-400"
           }`}
@@ -112,6 +130,9 @@ function FeaturedSection({ campsites }) {
 
 function NearbyCard({ campsite }) {
   const tags = typeof campsite.tags === "string" ? JSON.parse(campsite.tags) : campsite.tags || [];
+  const formatPrice = (value) =>
+    new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 0 }).format(value || 0);
+
   return (
     <motion.div
       variants={fadeUp}
@@ -138,7 +159,7 @@ function NearbyCard({ campsite }) {
         </div>
         <div className="flex items-center justify-between">
           <span className="text-sm text-gray-900">
-            <span className="font-bold">${campsite.price}</span>
+            <span className="font-bold">{formatPrice(campsite.price)}</span>
             <span className="text-gray-400 font-normal">/night</span>
           </span>
           <span className="text-xs font-semibold text-primary-light hover:underline">Book Now</span>
@@ -148,7 +169,7 @@ function NearbyCard({ campsite }) {
   );
 }
 
-function ExplorerMapCard() {
+function ExplorerMapCard({ totalCampsites }) {
   return (
     <motion.div variants={fadeUp} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="relative h-[150px] bg-[#e8f0e9]">
@@ -165,7 +186,7 @@ function ExplorerMapCard() {
           <div className="w-2.5 h-2.5 bg-white rounded-full" />
         </div>
         <button className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full shadow flex items-center justify-center hover:bg-gray-50 transition-colors">
-          <LocateFixed size={14} className="text-gray-600" />
+          <Map size={14} className="text-gray-600" />
         </button>
       </div>
       <div className="p-4">
@@ -174,9 +195,9 @@ function ExplorerMapCard() {
             <Compass size={15} className="text-white" />
           </div>
           <div>
-            <p className="text-xs text-gray-400 mb-0.5">Current Discovery</p>
-            <p className="text-sm font-semibold text-gray-900">Asheville, NC Region</p>
-            <p className="text-xs text-emerald-600 font-medium mt-0.5">14 Active Campsites Found</p>
+            <p className="text-xs text-gray-400 mb-0.5">Island-wide Coverage</p>
+            <p className="text-sm font-semibold text-gray-900">All Campsites in Sri Lanka</p>
+            <p className="text-xs text-emerald-600 font-medium mt-0.5">{totalCampsites} Locations Mapped</p>
           </div>
         </div>
         <button className="w-full bg-primary hover:bg-primary-dark text-white text-sm font-semibold py-2.5 rounded-xl transition-colors">
@@ -188,6 +209,24 @@ function ExplorerMapCard() {
 }
 
 function NearbySection({ campsites }) {
+  const [locationEnabled, setLocationEnabled] = useState(false);
+
+  const requestLocation = () => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocationEnabled(true);
+        },
+        (error) => {
+          console.error("Error getting location: ", error);
+          alert("Please enable location services in your browser to see nearby campsites.");
+        }
+      );
+    } else {
+      alert("Geolocation is not supported by your browser.");
+    }
+  };
+
   return (
     <motion.section variants={staggerContainer} initial="hidden" whileInView="visible" viewport={viewport} className="mt-10">
       <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
@@ -198,15 +237,32 @@ function NearbySection({ campsites }) {
               <Filter size={14} className="text-gray-500" />
             </button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {campsites.map((c) => (
-              <NearbyCard key={c.id} campsite={c} />
-            ))}
-          </div>
+
+          {!locationEnabled ? (
+            <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-6 text-center">
+              <LocateFixed className="mx-auto text-blue-400 mb-3" size={32} />
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">Discover Campsites Near You</h3>
+              <p className="text-xs text-gray-500 mb-4 max-w-sm mx-auto">
+                Please enable location services to gather data and show the best wilderness spots right around your current location.
+              </p>
+              <button 
+                onClick={requestLocation}
+                className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors"
+              >
+                Enable Location
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {campsites.map((c) => (
+                <NearbyCard key={c.id} campsite={c} />
+              ))}
+            </div>
+          )}
         </div>
         <div>
           <h2 className="text-sm font-semibold text-gray-700 mb-5">Explorer View</h2>
-          <ExplorerMapCard />
+          <ExplorerMapCard totalCampsites={campsites.length} />
         </div>
       </div>
     </motion.section>
@@ -214,13 +270,69 @@ function NearbySection({ campsites }) {
 }
 
 export default function DiscoverPage() {
-  const [campsites, setCampsites] = useState([]);
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [allCampsites, setAllCampsites] = useState([]);
+  const [searchInput, setSearchInput] = useState("");
+  const [appliedQuery, setAppliedQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState("All Spots");
 
   useEffect(() => {
-    fetchCampsites().then(setCampsites).catch(() => {
-      setCampsites([]);
+    const queryParam = new URLSearchParams(location.search).get("q") || "";
+    setSearchInput(queryParam);
+    setAppliedQuery(queryParam);
+  }, [location.search]);
+
+  useEffect(() => {
+    fetchCampsites().then((data) => {
+      // Merge fetched data with sample data to ensure categories exist
+      setAllCampsites([...sampleCampsites, ...(data || [])]);
+    }).catch(() => {
+      setAllCampsites(sampleCampsites);
     });
   }, []);
+
+  const filteredCampsites = useMemo(() => {
+    let result = allCampsites;
+
+    // Filter by Category
+    if (activeCategory !== "All Spots") {
+      result = result.filter(c => 
+        c.type?.toLowerCase() === activeCategory.toLowerCase() || 
+        c.tags?.toLowerCase().includes(activeCategory.toLowerCase())
+      );
+    }
+
+    // Filter by Search Query
+    const query = appliedQuery.trim().toLowerCase();
+    if (query) {
+      result = result.filter((campsite) => {
+        const haystack = [
+          campsite.name,
+          campsite.location,
+          campsite.province,
+          campsite.district,
+          campsite.type,
+          campsite.description,
+          typeof campsite.tags === 'string' ? campsite.tags : campsite.tags?.join(" "),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
+
+        return haystack.includes(query);
+      });
+    }
+
+    return result;
+  }, [allCampsites, appliedQuery, activeCategory]);
+
+  const handleSearch = (event) => {
+    event.preventDefault();
+    const trimmed = searchInput.trim();
+    setAppliedQuery(trimmed);
+    navigate(`/discover${trimmed ? `?q=${encodeURIComponent(trimmed)}` : ""}`);
+  };
 
   return (
     <AppLayout showTopNav>
@@ -228,20 +340,13 @@ export default function DiscoverPage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}
-        className="px-4 sm:px-8 pb-16"
+        className="px-4 sm:px-8 pb-16 mt-6" 
       >
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="mt-20 lg:mt-10">
-          <motion.h1 variants={fadeUp} className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 leading-tight max-w-2xl">
-            Find your perfect wilderness retreat.
-          </motion.h1>
-          <motion.p variants={fadeUp} className="text-gray-500 mt-3 text-base max-w-lg leading-relaxed">
-            Discover hand-picked campsites from the misty Blue Ridge to the rugged Sierra peaks.
-          </motion.p>
-        </motion.div>
-        <SearchBar />
-        <CategoryPills />
-        <FeaturedSection campsites={campsites} />
-        <NearbySection campsites={campsites} />
+        {/* Removed Hero Header Section to standardize across pages */}
+        <SearchBar query={searchInput} onQueryChange={setSearchInput} onSearch={handleSearch} />
+        <CategoryPills activeCategory={activeCategory} onSelectCategory={setActiveCategory} />
+        <FeaturedSection campsites={filteredCampsites} />
+        <NearbySection campsites={filteredCampsites} />
       </motion.div>
     </AppLayout>
   );

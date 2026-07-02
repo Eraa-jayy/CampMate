@@ -14,7 +14,7 @@ const fallbackPost = (id, overrides = {}) => ({
   author: "Explorer",
   avatar: "EX",
   avatarBg: "#4a6741",
-  location: "Wilderness",
+  location: "Sri Lanka",
   time: "2 days ago",
   title: "Adventure Awaits",
   body: "Exploring the great outdoors and connecting with nature.",
@@ -24,10 +24,10 @@ const fallbackPost = (id, overrides = {}) => ({
 });
 
 const fallbackExplorers = [
-  { id: 1, name: "Maya Rivers", handle: "@mayaexplores", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80" },
-  { id: 2, name: "Leo Frost", handle: "@leohikes", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80" },
-  { id: 3, name: "Zara Khan", handle: "@zaracamper", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80" },
-  { id: 4, name: "Owen Sage", handle: "@owenoutdoor", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&q=80" },
+  { id: 1, name: "Nadeesha Perera", handle: "@nadeeshaexplores", img: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=150&q=80" },
+  { id: 2, name: "Kasun Fernando", handle: "@kasunhikes", img: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&q=80" },
+  { id: 3, name: "Dilani Wickramasinghe", handle: "@dilanicamper", img: "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=150&q=80" },
+  { id: 4, name: "Ruwan Jayasuriya", handle: "@ruwanoutdoor", img: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&q=80" },
 ];
 
 function Avatar({ initials, bg, src, size = 32 }) {
@@ -225,10 +225,48 @@ export default function CommunityPage() {
   useEffect(() => {
     fetchPosts().then(setPosts).catch(() => {
       setPosts([
-        fallbackPost(1, { author: "Maya Rivers", avatar: "MR", location: "Yosemite", time: "3 hours ago", title: "Golden Hour at Tunnel View", body: "Witnessed one of the most breathtaking sunsets I've ever seen. The valley was glowing.", likes: 89, comments: 12, badge: "HOT" }),
-        fallbackPost(2, { author: "Leo Frost", avatar: "LF", location: "Zion", time: "1 day ago", title: "Angels Landing Summit", body: "The chains section was intense but the 360° view from the top made it all worth it.", likes: 56, comments: 8 }),
-        fallbackPost(3, { author: "Zara Khan", avatar: "ZK", location: "Olympic NP", time: "2 days ago", title: "Rainforest Magic", body: "Hiking through the Hoh Rainforest felt like stepping into another world.", likes: 73, comments: 15 }),
-        fallbackPost(4, { author: "Owen Sage", avatar: "OS", location: "Grand Canyon", time: "3 days ago", title: "Rim to Rim Challenge", body: "Completed the rim-to-rim hike in 14 hours. The most physically demanding but rewarding experience of my life.", likes: 124, comments: 23, tags: ["EPIC", "CHALLENGE"] }),
+        fallbackPost(1, {
+          author: "Nadeesha Perera",
+          avatar: "NP",
+          location: "Ella, Uva",
+          time: "3 hours ago",
+          title: "Sunrise Over Ella Rock",
+          body: "Woke up at 4:30am for the climb and it was completely worth it. Mist rolling through the valley below.",
+          likes: 89,
+          comments: 12,
+          badge: "HOT",
+        }),
+        fallbackPost(2, {
+          author: "Kasun Fernando",
+          avatar: "KF",
+          location: "Knuckles Range",
+          time: "1 day ago",
+          title: "Cloud Forest Trek",
+          body: "The trail through the Knuckles was misty and cool the whole way. Spotted a purple-faced langur near the summit.",
+          likes: 56,
+          comments: 8,
+        }),
+        fallbackPost(3, {
+          author: "Dilani Wickramasinghe",
+          avatar: "DW",
+          location: "Yala National Park",
+          time: "2 days ago",
+          title: "Dawn Safari Camp",
+          body: "Camped just outside the buffer zone and woke up to elephants crossing the track at first light.",
+          likes: 73,
+          comments: 15,
+        }),
+        fallbackPost(4, {
+          author: "Ruwan Jayasuriya",
+          avatar: "RJ",
+          location: "Horton Plains",
+          time: "3 days ago",
+          title: "World's End at Sunrise",
+          body: "The 4km trek to World's End before the clouds roll in is one of the best short hikes on the island. Freezing but unforgettable.",
+          likes: 124,
+          comments: 23,
+          tags: ["EPIC", "CHALLENGE"],
+        }),
       ]);
     });
     fetchExplorers().then(setExplorers).catch(() => setExplorers(fallbackExplorers));
@@ -239,18 +277,19 @@ export default function CommunityPage() {
   const bottomPost = posts[3];
 
   return (
-    <AppLayout showTopNav>
+    <AppLayout>
       <motion.div
         initial="hidden"
         animate="visible"
         variants={staggerContainer}
         className="px-4 sm:px-8 pb-16"
       >
-        <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-start justify-between mt-20 lg:mt-8 mb-6 gap-4">
+        <motion.div variants={fadeUp} className="flex flex-col sm:flex-row sm:items-start justify-between mt-6 lg:mt-4 mb-6 gap-4">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">Community Feed</h1>
+            <span className="text-xs font-semibold text-primary tracking-wide uppercase">Sri Lanka Community</span>
+            <h1 className="text-2xl sm:text-3xl font-bold text-gray-900 mt-1 mb-1">Community Feed</h1>
             <p className="text-gray-500 text-sm max-w-sm leading-relaxed">
-              See what fellow explorers are up to and get inspired for your next adventure in the wild.
+              See what fellow explorers are up to across the island and get inspired for your next adventure.
             </p>
           </div>
           <div className="flex items-center gap-3 flex-shrink-0">
