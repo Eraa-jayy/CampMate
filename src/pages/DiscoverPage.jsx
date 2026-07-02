@@ -1,43 +1,31 @@
-import { useMemo, useState, useEffect } from "react";
+﻿import { useMemo, useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import {
-  MapPin, Search, Trees, Tent, Star, Filter,
-  Wallet, Leaf, ArrowUpRight, Layers,
+  MapPin, Search, Trees, Waves, Mountain,
+  DollarSign, Filter, Compass, Star, LocateFixed,
+  ChevronRight, Map
 } from "lucide-react";
 import AppLayout from "../components/layout/AppLayout";
 import { fetchCampsites } from "../services/campService";
 import { fadeUp, staggerContainer, viewport } from "../utils/animations";
 
-/* ---------- helpers ---------- */
+// Removed "Popular" from categories
+const categories = [
+  { label: "All Spots", icon: Filter },
+  { label: "Forest", icon: Trees },
+  { label: "Beach", icon: Waves },
+  { label: "Mountain", icon: Mountain },
+  { label: "Budget", icon: DollarSign },
+];
 
-const formatPrice = (value) =>
-  new Intl.NumberFormat("en-LK", {
-    style: "currency",
-    currency: "LKR",
-    maximumFractionDigits: 0,
-  }).format(value || 0);
-
-const isFree = (campsite) => !campsite.price || Number(campsite.price) === 0;
-
-/* ---------- small pieces ---------- */
-
-function StatCard({ icon: Icon, label, value, accent }) {
-  return (
-    <motion.div
-      variants={fadeUp}
-      className="flex items-center gap-3 bg-white rounded-2xl border border-gray-100 shadow-sm p-4"
-    >
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${accent}`}>
-        <Icon size={17} className="text-white" />
-      </div>
-      <div className="min-w-0">
-        <p className="text-lg font-bold text-gray-900 leading-tight">{value}</p>
-        <p className="text-xs text-gray-400 truncate">{label}</p>
-      </div>
-    </motion.div>
-  );
-}
+// Sample data for the requested categories in case the API is empty
+const sampleCampsites = [
+  { id: 's1', name: "Sinharaja Eco Reserve", type: "Forest", rating: 4.8, distance: "120 km", tags: '["Forest", "Wildlife"]', price: 3500, image: "https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?q=80&w=800&auto=format&fit=crop", description: "Deep in the heart of the rainforest." },
+  { id: 's2', name: "Mirissa Secret Cove", type: "Beach", rating: 4.6, distance: "45 km", tags: '["Beach", "Surf"]', price: 5000, image: "https://images.unsplash.com/photo-1504280390224-11e0417937be?q=80&w=800&auto=format&fit=crop", description: "Wake up to the sound of crashing waves." },
+  { id: 's3', name: "Knuckles Peak Camp", type: "Mountain", rating: 4.9, distance: "180 km", tags: '["Mountain", "Hiking"]', price: 4000, image: "https://images.unsplash.com/photo-1517824806704-9040b037703b?q=80&w=800&auto=format&fit=crop", description: "Misty mountains and breathtaking views." },
+  { id: 's4', name: "Ella Backpacker Base", type: "Budget", rating: 4.3, distance: "200 km", tags: '["Budget", "Train"]', price: 1500, image: "https://images.unsplash.com/photo-1537565266751-34ad6e4b9d07?q=80&w=800&auto=format&fit=crop", description: "Affordable stay with a great community vibe." }
+];
 
 function SearchBar({ query, onQueryChange, onSearch }) {
   return (
@@ -47,7 +35,7 @@ function SearchBar({ query, onQueryChange, onSearch }) {
       whileInView="visible"
       viewport={viewport}
       onSubmit={onSearch}
-      className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-6"
+      className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mt-4"
     >
       <div className="flex items-center gap-2 flex-1 bg-white border border-gray-200 rounded-xl px-4 py-3 shadow-sm">
         <MapPin size={15} className="text-gray-400 flex-shrink-0" />
@@ -55,165 +43,231 @@ function SearchBar({ query, onQueryChange, onSearch }) {
           type="text"
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
-          placeholder="Search campsites, provinces, or districts"
+          placeholder="Search campsites in Sri Lanka..."
           className="flex-1 text-sm text-gray-700 outline-none placeholder-gray-400 bg-transparent"
         />
       </div>
+      {/* Removed Add Dates Div */}
       <motion.button
         type="submit"
         whileHover={{ scale: 1.03 }}
         whileTap={{ scale: 0.97 }}
         className="flex items-center justify-center gap-2 bg-primary hover:bg-primary-dark text-white text-sm font-semibold px-6 py-3 rounded-xl transition-colors"
       >
-        <Search size={15} /> Search
+        <Search size={15} /> Explore
       </motion.button>
     </motion.form>
   );
 }
 
-/* Segmented toggle — the one deliberately animated element on the page */
-function SectionToggle({ active, onChange, freeCount, paidCount }) {
-  const options = [
-    { key: "free", label: "Free Camping", count: freeCount, icon: Leaf },
-    { key: "paid", label: "Paid Camping", count: paidCount, icon: Wallet },
-  ];
-
+function CategoryPills({ activeCategory, onSelectCategory }) {
   return (
-    <div className="relative inline-flex bg-gray-100 rounded-xl p-1 mt-6">
-      {options.map((opt) => {
-        const isActive = active === opt.key;
-        return (
-          <button
-            key={opt.key}
-            onClick={() => onChange(opt.key)}
-            className="relative z-10 flex items-center gap-1.5 px-4 py-2 text-sm font-semibold rounded-lg transition-colors"
-          >
-            {isActive && (
-              <motion.div
-                layoutId="section-toggle-pill"
-                className="absolute inset-0 bg-white rounded-lg shadow-sm -z-10"
-                transition={{ type: "spring", stiffness: 400, damping: 32 }}
-              />
-            )}
-            <opt.icon size={13} className={isActive ? "text-primary" : "text-gray-400"} />
-            <span className={isActive ? "text-gray-900" : "text-gray-500"}>{opt.label}</span>
-            <span
-              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
-                isActive ? "bg-primary/10 text-primary" : "bg-gray-200 text-gray-500"
-              }`}
-            >
-              {opt.count}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+    <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="flex items-center gap-2 mt-6 flex-wrap">
+      {categories.map(({ label, icon: Icon }) => (
+        <motion.button
+          key={label}
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          onClick={() => onSelectCategory(label)}
+          className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-sm font-medium border transition-all ${
+            activeCategory === label
+              ? "bg-primary text-white border-primary"
+              : "bg-white text-gray-600 border-gray-200 hover:border-gray-400"
+          }`}
+        >
+          <Icon size={13} />{label}
+        </motion.button>
+      ))}
+    </motion.div>
   );
 }
 
-function SiteCard({ campsite }) {
+function FeaturedSection({ campsites }) {
+  if (!campsites || campsites.length === 0) return null;
+  const large = campsites[0];
+  const rest = campsites.slice(1, 3);
+
+  return (
+    <motion.section variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="mt-10">
+      <div className="flex items-center justify-between mb-5">
+        <h2 className="text-sm font-semibold text-gray-700">Featured Expeditions</h2>
+        <button className="flex items-center gap-1 text-sm text-emerald-600 font-medium hover:underline">
+          View all <ChevronRight size={14} />
+        </button>
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-[1.6fr_1fr] gap-3 min-h-[340px]">
+        <Link to={`/campsite/${large.id}`} className="relative rounded-2xl overflow-hidden cursor-pointer group min-h-[200px] lg:min-h-0">
+          <img src={large.image} alt={large.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 p-5">
+            <span className="bg-emerald-600 text-white text-[10px] font-bold px-2.5 py-1 rounded-full tracking-wider mb-2 inline-block">
+              MEMBER CHOICE
+            </span>
+            <h3 className="text-white text-xl lg:text-2xl font-bold mb-1">{large.name}</h3>
+            <p className="text-white/75 text-sm leading-relaxed">{large.description?.slice(0, 120)}...</p>
+          </div>
+        </Link>
+        <div className="flex flex-col gap-3 min-h-[200px] lg:min-h-0">
+          {rest.map((item) => (
+            <Link
+              key={item.id}
+              to={`/campsite/${item.id}`}
+              className="relative rounded-2xl overflow-hidden flex-1 cursor-pointer group min-h-[100px]"
+            >
+              <img src={item.image} alt={item.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+              <div className="absolute bottom-0 left-0 right-0 p-4">
+                <h3 className="text-white text-base font-bold leading-tight">{item.name}</h3>
+                <p className="text-white/70 text-xs mt-0.5">{item.type}</p>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </div>
+    </motion.section>
+  );
+}
+
+function NearbyCard({ campsite }) {
   const tags = typeof campsite.tags === "string" ? JSON.parse(campsite.tags) : campsite.tags || [];
-  const free = isFree(campsite);
+  const formatPrice = (value) =>
+    new Intl.NumberFormat("en-LK", { style: "currency", currency: "LKR", maximumFractionDigits: 0 }).format(value || 0);
 
   return (
     <motion.div
-      layout
       variants={fadeUp}
-      whileHover={{ y: -4 }}
-      className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden card-shadow-hover"
+      className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden card-shadow-hover cursor-pointer"
     >
       <Link to={`/campsite/${campsite.id}`}>
-        <div className="h-[140px] overflow-hidden relative">
-          <img
-            src={campsite.image}
-            alt={campsite.name}
-            className="w-full h-full object-cover hover:scale-105 transition-transform duration-500"
-          />
-          <span
-            className={`absolute top-2.5 left-2.5 text-[10px] font-bold px-2 py-1 rounded-full tracking-wide ${
-              free ? "bg-emerald-600 text-white" : "bg-white/90 text-gray-800"
-            }`}
-          >
-            {free ? "FREE ENTRY" : formatPrice(campsite.price) + "/night"}
-          </span>
+        <div className="h-[150px] overflow-hidden">
+          <img src={campsite.image} alt={campsite.name} className="w-full h-full object-cover hover:scale-105 transition-transform duration-500" />
         </div>
       </Link>
       <div className="p-4">
-        <div className="flex items-start justify-between mb-1 gap-2">
-          <h3 className="font-semibold text-gray-900 text-sm leading-snug">{campsite.name}</h3>
-          <div className="flex items-center gap-1 flex-shrink-0">
+        <div className="flex items-start justify-between mb-1">
+          <h3 className="font-semibold text-gray-900 text-sm">{campsite.name}</h3>
+          <div className="flex items-center gap-1">
             <Star size={12} className="text-amber-400 fill-amber-400" />
             <span className="text-xs font-medium text-gray-700">{campsite.rating}</span>
           </div>
         </div>
-        <p className="text-xs text-gray-400 mb-3">
-          {campsite.location || campsite.district} &bull; {campsite.type}
-        </p>
+        <p className="text-xs text-gray-400 mb-3">{campsite.distance} &bull; {campsite.type}</p>
         <div className="flex gap-1.5 mb-3 flex-wrap">
-          {tags.slice(0, 3).map((tag) => (
-            <span key={tag} className="text-[10px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">
-              {tag}
-            </span>
+          {tags.map((tag) => (
+            <span key={tag} className="text-[10px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded">{tag}</span>
           ))}
         </div>
-        <Link
-          to={`/campsite/${campsite.id}`}
-          className="flex items-center justify-between text-xs font-semibold text-primary-light hover:underline"
-        >
-          {free ? "View details" : "Book now"}
-          <ArrowUpRight size={13} />
-        </Link>
+        <div className="flex items-center justify-between">
+          <span className="text-sm text-gray-900">
+            <span className="font-bold">{formatPrice(campsite.price)}</span>
+            <span className="text-gray-400 font-normal">/night</span>
+          </span>
+          <span className="text-xs font-semibold text-primary-light hover:underline">Book Now</span>
+        </div>
       </div>
     </motion.div>
   );
 }
 
-function EmptyState({ label }) {
+function ExplorerMapCard({ totalCampsites }) {
   return (
-    <div className="flex flex-col items-center justify-center text-center py-14 border border-dashed border-gray-200 rounded-2xl">
-      <Tent size={22} className="text-gray-300 mb-2" />
-      <p className="text-sm font-medium text-gray-500">No {label} matched your search</p>
-      <p className="text-xs text-gray-400 mt-1">Try a different keyword or district</p>
-    </div>
+    <motion.div variants={fadeUp} className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
+      <div className="relative h-[150px] bg-[#e8f0e9]">
+        <div className="absolute inset-0 opacity-40"
+          style={{ backgroundImage: `repeating-linear-gradient(0deg, #c8d9c9 0px, #c8d9c9 1px, transparent 1px, transparent 40px), repeating-linear-gradient(90deg, #c8d9c9 0px, #c8d9c9 1px, transparent 1px, transparent 40px)` }}
+        />
+        <svg className="absolute inset-0 w-full h-full" viewBox="0 0 280 150" preserveAspectRatio="none">
+          <path d="M0 80 Q70 60 140 90 Q210 120 280 70" stroke="#b8c9ba" strokeWidth="3" fill="none" />
+          <path d="M0 40 Q90 30 180 50 Q230 60 280 45" stroke="#b8c9ba" strokeWidth="2" fill="none" />
+          <path d="M60 0 Q80 40 70 80 Q65 110 80 150" stroke="#b8c9ba" strokeWidth="2" fill="none" />
+          <path d="M180 0 Q190 50 185 100 Q182 130 195 150" stroke="#b8c9ba" strokeWidth="1.5" fill="none" />
+        </svg>
+        <div className="absolute top-10 left-[60%] w-6 h-6 bg-primary rounded-full flex items-center justify-center shadow-lg">
+          <div className="w-2.5 h-2.5 bg-white rounded-full" />
+        </div>
+        <button className="absolute top-3 right-3 w-8 h-8 bg-white rounded-full shadow flex items-center justify-center hover:bg-gray-50 transition-colors">
+          <Map size={14} className="text-gray-600" />
+        </button>
+      </div>
+      <div className="p-4">
+        <div className="flex items-start gap-3 mb-4">
+          <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center flex-shrink-0">
+            <Compass size={15} className="text-white" />
+          </div>
+          <div>
+            <p className="text-xs text-gray-400 mb-0.5">Island-wide Coverage</p>
+            <p className="text-sm font-semibold text-gray-900">All Campsites in Sri Lanka</p>
+            <p className="text-xs text-emerald-600 font-medium mt-0.5">{totalCampsites} Locations Mapped</p>
+          </div>
+        </div>
+        <button className="w-full bg-primary hover:bg-primary-dark text-white text-sm font-semibold py-2.5 rounded-xl transition-colors">
+          Open Full Map
+        </button>
+      </div>
+    </motion.div>
   );
 }
 
-function SitesSection({ title, subtitle, icon: Icon, accent, campsites }) {
-  return (
-    <motion.section variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="mt-8">
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2.5">
-          <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${accent}`}>
-            <Icon size={14} className="text-white" />
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-gray-900">{title}</h2>
-            <p className="text-xs text-gray-400">{subtitle}</p>
-          </div>
-        </div>
-        <span className="text-xs font-semibold text-gray-400">{campsites.length} sites</span>
-      </div>
+function NearbySection({ campsites }) {
+  const [locationEnabled, setLocationEnabled] = useState(false);
 
-      {campsites.length === 0 ? (
-        <EmptyState label={title.toLowerCase()} />
-      ) : (
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewport}
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
-        >
-          {campsites.map((c) => (
-            <SiteCard key={c.id} campsite={c} />
-          ))}
-        </motion.div>
-      )}
+  const requestLocation = () => {
+    if ("geolocation" in navigator) {
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          setLocationEnabled(true);
+        },
+        (error) => {
+          console.error("Error getting location: ", error);
+          alert("Please enable location services in your browser to see nearby campsites.");
+        }
+      );
+    } else {
+      alert("Geolocation is not supported by your browser.");
+    }
+  };
+
+  return (
+    <motion.section variants={staggerContainer} initial="hidden" whileInView="visible" viewport={viewport} className="mt-10">
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6">
+        <div>
+          <div className="flex items-center justify-between mb-5">
+            <h2 className="text-sm font-semibold text-gray-700">Nearby Your Location</h2>
+            <button className="w-8 h-8 rounded-xl border border-gray-200 flex items-center justify-center hover:bg-gray-50 transition-colors">
+              <Filter size={14} className="text-gray-500" />
+            </button>
+          </div>
+
+          {!locationEnabled ? (
+            <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-6 text-center">
+              <LocateFixed className="mx-auto text-blue-400 mb-3" size={32} />
+              <h3 className="text-sm font-semibold text-gray-900 mb-1">Discover Campsites Near You</h3>
+              <p className="text-xs text-gray-500 mb-4 max-w-sm mx-auto">
+                Please enable location services to gather data and show the best wilderness spots right around your current location.
+              </p>
+              <button 
+                onClick={requestLocation}
+                className="bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium px-5 py-2 rounded-lg transition-colors"
+              >
+                Enable Location
+              </button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {campsites.map((c) => (
+                <NearbyCard key={c.id} campsite={c} />
+              ))}
+            </div>
+          )}
+        </div>
+        <div>
+          <h2 className="text-sm font-semibold text-gray-700 mb-5">Explorer View</h2>
+          <ExplorerMapCard totalCampsites={campsites.length} />
+        </div>
+      </div>
     </motion.section>
   );
 }
-
-/* ---------- page ---------- */
 
 export default function DiscoverPage() {
   const location = useLocation();
@@ -221,7 +275,7 @@ export default function DiscoverPage() {
   const [allCampsites, setAllCampsites] = useState([]);
   const [searchInput, setSearchInput] = useState("");
   const [appliedQuery, setAppliedQuery] = useState("");
-  const [view, setView] = useState("free"); // "free" | "paid" | "all"
+  const [activeCategory, setActiveCategory] = useState("All Spots");
 
   useEffect(() => {
     const queryParam = new URLSearchParams(location.search).get("q") || "";
@@ -230,43 +284,48 @@ export default function DiscoverPage() {
   }, [location.search]);
 
   useEffect(() => {
-    fetchCampsites().then(setAllCampsites).catch(() => setAllCampsites([]));
+    fetchCampsites().then((data) => {
+      // Merge fetched data with sample data to ensure categories exist
+      setAllCampsites([...sampleCampsites, ...(data || [])]);
+    }).catch(() => {
+      setAllCampsites(sampleCampsites);
+    });
   }, []);
 
-  const campsites = useMemo(() => {
+  const filteredCampsites = useMemo(() => {
+    let result = allCampsites;
+
+    // Filter by Category
+    if (activeCategory !== "All Spots") {
+      result = result.filter(c => 
+        c.type?.toLowerCase() === activeCategory.toLowerCase() || 
+        c.tags?.toLowerCase().includes(activeCategory.toLowerCase())
+      );
+    }
+
+    // Filter by Search Query
     const query = appliedQuery.trim().toLowerCase();
-    if (!query) return allCampsites;
+    if (query) {
+      result = result.filter((campsite) => {
+        const haystack = [
+          campsite.name,
+          campsite.location,
+          campsite.province,
+          campsite.district,
+          campsite.type,
+          campsite.description,
+          typeof campsite.tags === 'string' ? campsite.tags : campsite.tags?.join(" "),
+        ]
+          .filter(Boolean)
+          .join(" ")
+          .toLowerCase();
 
-    return allCampsites.filter((campsite) => {
-      const haystack = [
-        campsite.name,
-        campsite.location,
-        campsite.province,
-        campsite.district,
-        campsite.type,
-        campsite.description,
-        campsite.tags?.join(" "),
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
+        return haystack.includes(query);
+      });
+    }
 
-      return haystack.includes(query);
-    });
-  }, [allCampsites, appliedQuery]);
-
-  const freeSites = useMemo(() => campsites.filter(isFree), [campsites]);
-  const paidSites = useMemo(() => campsites.filter((c) => !isFree(c)), [campsites]);
-
-  const avgPaidPrice = useMemo(() => {
-    if (paidSites.length === 0) return 0;
-    return paidSites.reduce((sum, c) => sum + Number(c.price || 0), 0) / paidSites.length;
-  }, [paidSites]);
-
-  const provinceCount = useMemo(
-    () => new Set(campsites.map((c) => c.province).filter(Boolean)).size,
-    [campsites]
-  );
+    return result;
+  }, [allCampsites, appliedQuery, activeCategory]);
 
   const handleSearch = (event) => {
     event.preventDefault();
@@ -281,87 +340,13 @@ export default function DiscoverPage() {
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.4 }}
-        className="px-4 sm:px-8 pb-16"
+        className="px-4 sm:px-8 pb-16 mt-6" 
       >
-        <motion.div variants={staggerContainer} initial="hidden" animate="visible" className="mt-20 lg:mt-10">
-          <motion.span variants={fadeUp} className="text-xs font-semibold text-primary tracking-wide uppercase">
-            Sri Lanka Camping Dashboard
-          </motion.span>
-          <motion.h1 variants={fadeUp} className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight mt-1 max-w-2xl">
-            Free reserves and paid eco-stays, side by side.
-          </motion.h1>
-          <motion.p variants={fadeUp} className="text-gray-500 mt-2 text-sm sm:text-base max-w-lg leading-relaxed">
-            Compare no-cost forest and coastal camping spots against managed paid sites, all across the island.
-          </motion.p>
-        </motion.div>
-
+        {/* Removed Hero Header Section to standardize across pages */}
         <SearchBar query={searchInput} onQueryChange={setSearchInput} onSearch={handleSearch} />
-
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={viewport}
-          className="grid grid-cols-2 lg:grid-cols-4 gap-3 mt-6"
-        >
-          <StatCard icon={Leaf} label="Free sites available" value={freeSites.length} accent="bg-emerald-600" />
-          <StatCard icon={Wallet} label="Paid sites available" value={paidSites.length} accent="bg-primary" />
-          <StatCard
-            icon={Trees}
-            label="Avg. paid price / night"
-            value={avgPaidPrice ? formatPrice(avgPaidPrice) : "—"}
-            accent="bg-amber-500"
-          />
-          <StatCard icon={Layers} label="Provinces covered" value={provinceCount} accent="bg-slate-700" />
-        </motion.div>
-
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-          <SectionToggle
-            active={view}
-            onChange={setView}
-            freeCount={freeSites.length}
-            paidCount={paidSites.length}
-          />
-          <button
-            onClick={() => setView("all")}
-            className={`mt-3 sm:mt-6 sm:ml-3 self-start flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg border transition-colors ${
-              view === "all"
-                ? "border-primary text-primary bg-primary/5"
-                : "border-gray-200 text-gray-500 hover:border-gray-300"
-            }`}
-          >
-            <Filter size={12} /> Show both
-          </button>
-        </div>
-
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={view}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6 }}
-            transition={{ duration: 0.25 }}
-          >
-            {(view === "free" || view === "all") && (
-              <SitesSection
-                title="Free Camping Sites"
-                subtitle="Forest Department & wildlife reserve spots, no charge"
-                icon={Leaf}
-                accent="bg-emerald-600"
-                campsites={freeSites}
-              />
-            )}
-            {(view === "paid" || view === "all") && (
-              <SitesSection
-                title="Paid Camping Sites"
-                subtitle="Managed eco-lodges and private campgrounds"
-                icon={Wallet}
-                accent="bg-primary"
-                campsites={paidSites}
-              />
-            )}
-          </motion.div>
-        </AnimatePresence>
+        <CategoryPills activeCategory={activeCategory} onSelectCategory={setActiveCategory} />
+        <FeaturedSection campsites={filteredCampsites} />
+        <NearbySection campsites={filteredCampsites} />
       </motion.div>
     </AppLayout>
   );

@@ -2,48 +2,106 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   MapPin, Minus, Plus, Users, CheckCircle2, Map, PlusCircle,
-  Edit3, AlertCircle, Check, Settings, HelpCircle, User,
+  Edit3, AlertCircle, Check, Leaf,
 } from "lucide-react";
 import AppLayout from "../components/layout/AppLayout";
 import { fadeUp, staggerContainer, viewport } from "../utils/animations";
 
+/* Sri Lankan free-entry spots, matching the Free Camping section on Discover.
+   Swap for live free-site data once your API returns some. */
+const freeSiteSuggestions = [
+  { id: "free-1", name: "Ritigala Forest Reserve", province: "North Central" },
+  { id: "free-2", name: "Knuckles Range Base Camp", province: "Central" },
+  { id: "free-3", name: "Ella Rock Trailside Camp", province: "Uva" },
+];
+
 const fallbackDays = [
-  { id: 1, title: "Arrival & Basecamp Setup", time: "09:00 AM", desc: "Check-in at Valley View campground and establish perimeter. Briefing on trail conditions.", img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=300&q=80" },
-  { id: 2, title: "Summit Trail Expedition", time: "06:00 AM", desc: "Intense 12-mile loop with 3000ft elevation gain. Picnic at the South Rim Peak.", img: null },
-  { id: 3, title: "Lakeside Recovery & Canoe", time: "10:30 AM", desc: "Gentle morning by Mirror Lake. Rental canoes reserved for the afternoon.", img: null },
+  {
+    id: 1,
+    title: "Arrival & Basecamp Setup",
+    time: "09:00 AM",
+    desc: "Check-in at the Knuckles Range base camp and pitch tents. Briefing on trail conditions and weather.",
+    img: "https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=300&q=80",
+  },
+  {
+    id: 2,
+    title: "Ritigala Summit Trek",
+    time: "06:00 AM",
+    desc: "8km forest trail through the ancient monastic ruins, with a packed breakfast at the summit clearing.",
+    img: null,
+  },
+  {
+    id: 3,
+    title: "Riverside Recovery & Kayaking",
+    time: "10:30 AM",
+    desc: "Easy morning by the Mahaweli riverbank. Kayaks reserved for the afternoon, campfire dinner at dusk.",
+    img: null,
+  },
 ];
 
 const fallbackCrew = [
-  { id: 1, name: "Marcus Chen", role: "Lead Navigator", avatar: "MC", avatarBg: "#4a6741", confirmed: true },
-  { id: 2, name: "Sarah Woods", role: "Supply Manager", avatar: "SW", avatarBg: "#7a5c3e", confirmed: true },
+  { id: 1, name: "Nadeesha Perera", role: "Lead Navigator", avatar: "NP", avatarBg: "#4a6741", confirmed: true },
+  { id: 2, name: "Kasun Fernando", role: "Supply Manager", avatar: "KF", avatarBg: "#7a5c3e", confirmed: true },
 ];
 
 const fallbackEssentials = [
   { id: 1, label: "All-season Tent", checked: false, tag: "Shared", urgent: false },
   { id: 2, label: "Sleeping Bags (4)", checked: true, tag: null, urgent: false },
   { id: 3, label: "Water Purification", checked: false, tag: null, urgent: true },
+  { id: 4, label: "Mosquito Nets", checked: false, tag: null, urgent: true },
 ];
 
 const fallbackNutrition = [
-  { id: 4, label: "Freeze-dried Meals", checked: false, tag: null, urgent: false },
-  { id: 5, label: "High-calorie Snacks", checked: false, tag: null, urgent: false },
+  { id: 5, label: "Dried Fish & Rice Packs", checked: false, tag: null, urgent: false },
+  { id: 6, label: "King Coconut Water (6)", checked: false, tag: null, urgent: false },
 ];
+
+function FreeSiteSuggestions({ sites, onPick }) {
+  return (
+    <div className="mb-4">
+      <div className="flex items-center gap-1.5 mb-2">
+        <Leaf size={12} className="text-emerald-600" />
+        <p className="text-[10px] font-bold text-gray-400 tracking-widest uppercase">Free sites nearby</p>
+      </div>
+      <div className="flex gap-2 flex-wrap">
+        {sites.map((site) => (
+          <button
+            key={site.id}
+            type="button"
+            onClick={() => onPick(site)}
+            className="text-xs font-medium text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-100 px-3 py-1.5 rounded-full transition-colors"
+          >
+            {site.name}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
 
 function NewTripCard({ crew }) {
   const [participants, setParticipants] = useState(4);
+  const [destination, setDestination] = useState("");
   const members = crew || fallbackCrew;
+
   return (
     <motion.div variants={fadeUp} initial="hidden" whileInView="visible" viewport={viewport} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6">
       <div className="flex items-center gap-2 mb-5">
         <MapPin size={16} className="text-emerald-600" />
         <h2 className="font-bold text-gray-900 text-base">New Trip</h2>
       </div>
+
       <label className="block text-xs font-medium text-gray-600 mb-1.5">Destination</label>
       <input
         type="text"
-        placeholder="e.g. Yosemite National Park"
+        value={destination}
+        onChange={(e) => setDestination(e.target.value)}
+        placeholder="e.g. Knuckles Range, Sri Lanka"
         className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm text-gray-700 placeholder-gray-400 outline-none focus:border-emerald-600 transition-colors mb-4"
       />
+
+      <FreeSiteSuggestions sites={freeSiteSuggestions} onPick={(site) => setDestination(site.name)} />
+
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div>
           <label className="block text-xs font-medium text-gray-600 mb-1.5">Start Date</label>
@@ -64,6 +122,7 @@ function NewTripCard({ crew }) {
           </div>
         </div>
       </div>
+
       <label className="block text-xs font-medium text-gray-600 mb-1.5">Participants</label>
       <div className="flex items-center justify-between border border-gray-200 rounded-xl px-4 py-2.5 mb-5">
         <button onClick={() => setParticipants((p) => Math.max(1, p - 1))} className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-gray-100 transition-colors text-gray-600">
@@ -74,6 +133,7 @@ function NewTripCard({ crew }) {
           <Plus size={14} />
         </button>
       </div>
+
       <motion.button
         whileHover={{ scale: 1.02 }}
         whileTap={{ scale: 0.98 }}
@@ -81,13 +141,16 @@ function NewTripCard({ crew }) {
       >
         Initialize Expedition
       </motion.button>
+
       <div className="mt-6 pt-5 border-t border-gray-100">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-2">
             <Users size={15} className="text-emerald-600" />
             <h3 className="font-bold text-gray-900 text-sm">Your Crew</h3>
           </div>
-          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">3 JOINED</span>
+          <span className="text-[10px] font-bold text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">
+            {members.filter((m) => m.confirmed).length} JOINED
+          </span>
         </div>
         <div className="flex flex-col gap-3 mb-3">
           {members.map((member) => (
@@ -109,7 +172,7 @@ function NewTripCard({ crew }) {
   );
 }
 
-function DayCard({ day, index }) {
+function DayCard({ day, index, total }) {
   return (
     <motion.div variants={fadeUp} className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4">
       <div className="flex gap-3">
@@ -117,7 +180,7 @@ function DayCard({ day, index }) {
           <div className="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
             {index + 1}
           </div>
-          {index < 2 && <div className="w-px flex-1 bg-gray-200 mt-2 min-h-[20px]" />}
+          {index < total - 1 && <div className="w-px flex-1 bg-gray-200 mt-2 min-h-[20px]" />}
         </div>
         <div className="flex-1 min-w-0 pb-1">
           <div className="flex items-start justify-between mb-1 gap-2">
@@ -152,7 +215,9 @@ function JourneyCard({ days }) {
         </button>
       </div>
       <div className="flex flex-col gap-3 flex-1">
-        {localDays.map((day, i) => <DayCard key={day.id} day={day} index={i} />)}
+        {localDays.map((day, i) => (
+          <DayCard key={day.id} day={day} index={i} total={localDays.length} />
+        ))}
       </div>
       <motion.button
         whileHover={{ scale: 1.02 }}
@@ -244,9 +309,10 @@ export default function TripsPage() {
         className="px-4 sm:px-10 py-6 sm:py-10"
       >
         <motion.div variants={fadeUp} className="mb-8">
-          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary mb-2">Trip Planner</h1>
+          <span className="text-xs font-semibold text-primary tracking-wide uppercase">Sri Lanka Trip Planner</span>
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-primary mt-1 mb-2">Trip Planner</h1>
           <p className="text-gray-500 text-base max-w-xl leading-relaxed">
-            Organize your next expedition. Map out your routes, invite your crew, and ensure every piece of gear is accounted for.
+            Organize your next expedition across the island — pick a free or paid campsite from Discover, map out your routes, invite your crew, and pack smart.
           </p>
         </motion.div>
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 items-start">
