@@ -46,9 +46,9 @@ function Hero() {
         className="relative z-10 flex min-h-[620px] items-center px-6 sm:px-10 lg:px-16"
       >
         <div className="max-w-3xl text-white">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm font-medium backdrop-blur-sm">
+          {/* <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-sm font-medium backdrop-blur-sm">
             <BadgeCheck size={16} /> Discover free camping in Sri Lanka
-          </div>
+          </div> */}
           <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black leading-tight">
             Explore Sri Lanka's Hidden Camping Paradise
           </h1>

@@ -5,9 +5,6 @@ import { fadeUp, staggerContainer, viewport } from "../../utils/animations";
 
 const footerLinks = [
   { label: "Home", path: "/" },
-  { label: "Free Campsites", path: "/discover" },
-  { label: "Paid Campsites", path: "/paid-campsites" },
-  { label: "Camping Guides", path: "/guides" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];
@@ -42,7 +39,7 @@ function Footer() {
               to="/"
               className="inline-flex items-center gap-2 text-2xl font-black tracking-wide text-white"
             >
-              CampMate Sri Lanka
+              CampMate
             </Link>
 
             <p className="mt-3 text-sm text-green-100 leading-relaxed max-w-xs">
@@ -86,7 +83,7 @@ function Footer() {
             <ul className="space-y-3 text-sm text-green-200">
               <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
                 <MapPin size={14} />
-                Ella, Uva Province, Sri Lanka
+                University of Ruhuna, Matara, Sri Lanka
               </li>
 
               <li className="flex items-center gap-2 justify-end hover:text-white transition-colors">
@@ -109,7 +106,7 @@ function Footer() {
           className="mt-10 pt-6 border-t border-white/20 text-center"
         >
           <p className="text-xs text-green-200">
-            © {new Date().getFullYear()} CampMate Sri Lanka. All Rights Reserved.
+            © {new Date().getFullYear()} CampMate. All Rights Reserved.
           </p>
         </motion.div>
 
